@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Kurir Workspace &amp; Generator (HTTPS + Grup + DnD)</title>
+  <title>Kurir Workspace &amp; Generator (HTTPS + Grup)</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; margin: 0; padding: 0 0 145px 0; }
@@ -67,15 +67,11 @@
     .group-add-btn { background: #16a34a; color: #fff; border: none; padding: 8px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .group-assign-btn { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
-    /* ACCORDION GROUPS & DRAG AND DROP */
+    /* ACCORDION GROUPS */
     .list { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-    .acc-group { background: #e2e8f0; border-radius: 12px; overflow: hidden; border: 2px solid #cbd5e1; transition: border-color 0.15s, box-shadow 0.15s; }
-    .acc-group.drag-over-group { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,0.35); }
-    .acc-group.dragging-group { opacity: 0.65; }
+    .acc-group { background: #e2e8f0; border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; }
     .acc-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 12px; background: #1e293b; color: #fff; cursor: pointer; user-select: none; }
     .acc-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-    .drag-handle { display: inline-flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 15px; padding: 2px 4px; cursor: grab; touch-action: none; }
-    .drag-handle:active { cursor: grabbing; color: #38bdf8; }
     .acc-arrow { font-size: 12px; font-weight: 800; color: #93c5fd; width: 16px; text-align: center; }
     .acc-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .acc-badge { background: #334155; color: #f8fafc; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
@@ -85,9 +81,7 @@
     .acc-body { display: none; padding: 10px; flex-direction: column; gap: 10px; background: #f1f5f9; }
     .acc-body.open { display: flex; }
 
-    .card { background: #fff; border-radius: 10px; padding: 12px; border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: flex; gap: 10px; align-items: flex-start; cursor: grab; transition: transform 0.12s, opacity 0.12s; }
-    .card:active { cursor: grabbing; }
-    .card.dragging-card { opacity: 0.55; transform: scale(0.99); }
+    .card { background: #fff; border-radius: 10px; padding: 12px; border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: flex; gap: 10px; align-items: flex-start; }
     .card.checked { border-color: #16a34a; background: #f0fdf4; }
     .card.locked { border-color: #d97706; background: #fffbeb; }
     .chk-box { width: 24px; height: 24px; accent-color: #16a34a; cursor: pointer; margin-top: 2px; }
@@ -117,7 +111,7 @@
     /* FAB, TOAST & MODALS */
     .fab-scan { position: fixed; right: 18px; bottom: 108px; width: 58px; height: 58px; border-radius: 50%; background: #2563eb; color: #fff; border: 3px solid #fff; box-shadow: 0 4px 14px rgba(37,99,235,0.45); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 120; }
     .fab-scan:active { transform: scale(0.94); }
-    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 340; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25); max-width: 92%; text-align: center; }
+    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 320; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25); max-width: 92%; text-align: center; }
 
     .scan-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.92); z-index: 250; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
     .scan-box { width: 100%; max-width: 420px; background: #1e293b; color: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
@@ -129,8 +123,7 @@
     .group-assign-strip { padding: 10px 14px; background: #0f172a; border-bottom: 1px solid #334155; }
     .group-assign-strip label { color: #cbd5e1; font-size: 12px; margin-bottom: 4px; }
     .group-assign-strip select { margin-bottom: 0; padding: 8px 10px; font-size: 13px; }
-    .assign-feedback { margin-top: 8px; padding: 9px 11px; border-radius: 8px; background: #14532d; color: #dcfce7; font-size: 12.5px; font-weight: 700; display: none; align-items: center; justify-content: space-between; gap: 8px; }
-    .count-highlight { display: inline-flex; align-items: center; justify-content: center; background: #22c55e; color: #052e16; font-size: 14px; font-weight: 900; padding: 2px 9px; border-radius: 999px; }
+    .assign-feedback { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #14532d; color: #dcfce7; font-size: 12.5px; font-weight: 700; display: none; }
     .multi-alert-box { margin-top: 8px; padding: 9px 10px; border-radius: 8px; background: #7f1d1d; color: #fee2e2; border: 1px solid #f87171; font-size: 12px; line-height: 1.4; display: none; }
 
     .cam-area { position: relative; width: 100%; aspect-ratio: 4/3; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -147,38 +140,16 @@
     .manual-input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-family: monospace; font-size: 14px; margin-bottom: 0; }
     .manual-submit { background: #16a34a; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
     .scan-foot { padding: 10px 14px; font-size: 12px; color: #94a3b8; text-align: center; background: #0f172a; }
-
-    /* CONFIRM MODAL (DRAG PINDAH GRUP & HAPUS GRUP) */
-    .confirm-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.78); z-index: 330; display: none; align-items: center; justify-content: center; padding: 16px; }
-    .confirm-box { width: 100%; max-width: 360px; background: #fff; color: #0f172a; border-radius: 14px; padding: 18px; box-shadow: 0 12px 28px rgba(0,0,0,0.35); }
-    .confirm-title { font-size: 16px; font-weight: 800; margin: 0 0 8px 0; }
-    .confirm-desc { font-size: 13.5px; color: #334155; line-height: 1.5; margin: 0 0 16px 0; }
-    .confirm-btns { display: flex; gap: 10px; }
-    .btn-no { flex: 1; background: #e2e8f0; color: #0f172a; border: none; padding: 11px; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-    .btn-yes { flex: 1; background: #16a34a; color: #fff; border: none; padding: 11px; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-    .btn-yes.danger { background: #dc2626; }
   </style>
 </head>
 <body>
 
 <div id="toast" class="toast"></div>
 
-<!-- MODAL KONFIRMASI PERSETUJUAN -->
-<div class="confirm-modal" id="confirmModal">
-  <div class="confirm-box">
-    <div class="confirm-title" id="confirmTitle">Konfirmasi</div>
-    <div class="confirm-desc" id="confirmDesc"></div>
-    <div class="confirm-btns">
-      <button type="button" class="btn-no" id="confirmNoBtn">Tidak</button>
-      <button type="button" class="btn-yes" id="confirmYesBtn">Ya</button>
-    </div>
-  </div>
-</div>
-
 <!-- HALAMAN INPUT & DAFTAR TRIP (BERJALAN LANGSUNG DI HTTPS) -->
 <div id="generatorView">
   <div class="container">
-    <h1>📦 Workspace Trip Kurir (HTTPS + Grup + DnD)</h1>
+    <h1>📦 Workspace Trip Kurir (HTTPS + Grup)</h1>
     <p class="sub">Simpan dan buka trip langsung di halaman HTTPS ini tanpa perlu mengunduh file .html baru. Semua item baru otomatis masuk ke <strong>Grup Default</strong>.</p>
 
     <div id="envBanner" class="env-banner"></div>
@@ -328,78 +299,12 @@ var sessionAddedToGroupCount = 0;
 var lastScannedCode = '';
 var lastScannedTime = 0;
 
-/* DRAG AND DROP STATE */
-var draggedCardId = null;
-var draggedCardFromGroupId = null;
-var draggedGroupId = null;
-var pendingConfirmCallback = null;
-
-function playGroupSuccessTone() {
-  try {
-    var AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!window._kurirAudioCtx) {
-      window._kurirAudioCtx = new AudioCtx();
-    }
-    var ctx = window._kurirAudioCtx;
-    if (ctx.state === 'suspended') {
-      ctx.resume();
-    }
-    var now = ctx.currentTime;
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(740, now);
-    osc.frequency.exponentialRampToValueAtTime(987.77, now + 0.09);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.15);
-  } catch (e) {}
-}
-
-function showConfirmDialog(title, descHtml, yesLabel, noLabel, isDanger, onYes, onNo) {
-  document.getElementById('confirmTitle').textContent = title;
-  document.getElementById('confirmDesc').innerHTML = descHtml;
-  var yesBtn = document.getElementById('confirmYesBtn');
-  var noBtn = document.getElementById('confirmNoBtn');
-  yesBtn.textContent = yesLabel || 'Ya';
-  noBtn.textContent = noLabel || 'Tidak';
-  yesBtn.classList.toggle('danger', Boolean(isDanger));
-
-  document.getElementById('confirmModal').style.display = 'flex';
-
-  function cleanup() {
-    document.getElementById('confirmModal').style.display = 'none';
-    yesBtn.onclick = null;
-    noBtn.onclick = null;
-    pendingConfirmCallback = null;
-  }
-
-  pendingConfirmCallback = cleanup;
-
-  yesBtn.onclick = function() {
-    cleanup();
-    if (typeof onYes === 'function') onYes();
-  };
-
-  noBtn.onclick = function() {
-    cleanup();
-    if (typeof onNo === 'function') onNo();
-  };
-}
-
 function showToast(msg) {
   var t = document.getElementById('toast');
-  t.innerHTML = msg;
+  t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(window._tTimer);
-  window._tTimer = setTimeout(function() { t.style.display = 'none'; }, 2700);
+  window._tTimer = setTimeout(function() { t.style.display = 'none'; }, 2600);
 }
 
 function copyTextSafe(txt, label) {
@@ -527,11 +432,12 @@ function computeMultiPackageMap(pkgs) {
 
 function getMultiPeersForPackage(pkg, allPkgs) {
   if (!pkg || !pkg._naKey) return [];
-  return allPkgs.filter(function(other) {
+  var peers = allPkgs.filter(function(other) {
     return other.id !== pkg.id &&
       other._naKey === pkg._naKey &&
       (other.resi || '').toUpperCase() !== (pkg.resi || '').toUpperCase();
   });
+  return peers;
 }
 
 function parsePackagesFromRaw(rawText) {
@@ -777,7 +683,6 @@ function openTripById(id) {
 
 function openGeneratorView() {
   closeScanner();
-  if (pendingConfirmCallback) pendingConfirmCallback();
   document.getElementById('workspaceView').style.display = 'none';
   document.getElementById('generatorView').style.display = 'block';
   renderSavedTripsList();
@@ -818,42 +723,26 @@ function deleteGroup(groupId, ev) {
   }
   var grpObj = GROUPS.find(function(g) { return g.id === groupId; });
   var grpName = grpObj ? grpObj.name : 'Grup';
-  var itemCountInGrp = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === groupId; }).length;
+  var movedCount = 0;
 
-  var desc = 'Apakah Anda yakin ingin menghapus grup <strong>' + esc(grpName) + '</strong>?';
-  if (itemCountInGrp > 0) {
-    desc += '<br>Sebanyak <strong>' + itemCountInGrp + ' item</strong> di dalamnya akan otomatis kembali ke <strong>Grup Default</strong>.';
-  }
-
-  showConfirmDialog(
-    'Konfirmasi Hapus Grup',
-    desc,
-    'Ya, Hapus',
-    'Tidak',
-    true,
-    function() {
-      var movedCount = 0;
-      PACKAGES.forEach(function(p) {
-        if (p.groupId === groupId) {
-          p.groupId = DEFAULT_GROUP_ID;
-          movedCount++;
-        }
-      });
-      GROUPS = GROUPS.filter(function(g) { return g.id !== groupId; });
-      delete GROUP_OPEN_STATE[groupId];
-      GROUP_OPEN_STATE[DEFAULT_GROUP_ID] = true;
-      saveTripGroupData();
-      ren();
-      if (movedCount > 0) {
-        showToast('Grup "' + grpName + '" dihapus • ' + movedCount + ' item kembali ke Grup Default');
-      } else {
-        showToast('Grup "' + grpName + '" dihapus');
-      }
-    },
-    function() {
-      showToast('Penghapusan grup dibatalkan');
+  PACKAGES.forEach(function(p) {
+    if (p.groupId === groupId) {
+      p.groupId = DEFAULT_GROUP_ID;
+      movedCount++;
     }
-  );
+  });
+
+  GROUPS = GROUPS.filter(function(g) { return g.id !== groupId; });
+  delete GROUP_OPEN_STATE[groupId];
+  GROUP_OPEN_STATE[DEFAULT_GROUP_ID] = true;
+  saveTripGroupData();
+  ren();
+
+  if (movedCount > 0) {
+    showToast('Grup "' + grpName + '" dihapus • ' + movedCount + ' item kembali ke Grup Default');
+  } else {
+    showToast('Grup "' + grpName + '" dihapus');
+  }
 }
 
 function toggleGroupAccordion(groupId) {
@@ -862,7 +751,8 @@ function toggleGroupAccordion(groupId) {
   ren();
 }
 
-function applyMovePackageToGroup(pkgId, targetGroupId) {
+function movePackageToGroup(pkgId, targetGroupId, ev) {
+  if (ev) ev.stopPropagation();
   var pkg = PACKAGES.find(function(p) { return p.id === pkgId; });
   if (!pkg) return;
   var validGrp = GROUPS.find(function(g) { return g.id === targetGroupId; });
@@ -871,136 +761,7 @@ function applyMovePackageToGroup(pkgId, targetGroupId) {
   GROUP_OPEN_STATE[finalGrpId] = true;
   saveTripGroupData();
   ren();
-  playGroupSuccessTone();
-  showToast('1 item dipindah ke ' + (validGrp ? validGrp.name : DEFAULT_GROUP_NAME));
-}
-
-function movePackageToGroup(pkgId, targetGroupId, ev) {
-  if (ev) ev.stopPropagation();
-  applyMovePackageToGroup(pkgId, targetGroupId);
-}
-
-/* DRAG & DROP HANDLERS FOR PACKAGE CARDS */
-function handleCardDragStart(pkgId, fromGroupId, ev) {
-  if (ev && ev.target && (ev.target.tagName === 'SELECT' || ev.target.tagName === 'BUTTON' || ev.target.tagName === 'INPUT' || ev.target.tagName === 'A')) {
-    if (ev.target.tagName !== 'SELECT') {
-      ev.preventDefault();
-      return;
-    }
-  }
-  draggedGroupId = null;
-  draggedCardId = pkgId;
-  draggedCardFromGroupId = fromGroupId || DEFAULT_GROUP_ID;
-  if (ev && ev.dataTransfer) {
-    ev.dataTransfer.effectAllowed = 'move';
-    ev.dataTransfer.setData('text/plain', 'card:' + pkgId);
-  }
-  if (ev && ev.currentTarget) {
-    ev.currentTarget.classList.add('dragging-card');
-  }
-}
-
-function handleCardDragEnd(ev) {
-  if (ev && ev.currentTarget) {
-    ev.currentTarget.classList.remove('dragging-card');
-  }
-  draggedCardId = null;
-  draggedCardFromGroupId = null;
-  clearGroupDragHighlights();
-}
-
-/* DRAG & DROP HANDLERS FOR GROUPS */
-function handleGroupDragStart(groupId, ev) {
-  draggedCardId = null;
-  draggedCardFromGroupId = null;
-  draggedGroupId = groupId;
-  if (ev && ev.dataTransfer) {
-    ev.dataTransfer.effectAllowed = 'move';
-    ev.dataTransfer.setData('text/plain', 'group:' + groupId);
-  }
-  var grpEl = ev && ev.currentTarget ? ev.currentTarget.closest('.acc-group') : null;
-  if (grpEl) grpEl.classList.add('dragging-group');
-}
-
-function handleGroupDragEnd(ev) {
-  var grpEl = ev && ev.currentTarget ? ev.currentTarget.closest('.acc-group') : null;
-  if (grpEl) grpEl.classList.remove('dragging-group');
-  draggedGroupId = null;
-  clearGroupDragHighlights();
-}
-
-function clearGroupDragHighlights() {
-  document.querySelectorAll('.acc-group.drag-over-group').forEach(function(el) {
-    el.classList.remove('drag-over-group');
-  });
-}
-
-function handleGroupDragOver(targetGroupId, ev) {
-  ev.preventDefault();
-  if (ev.dataTransfer) {
-    ev.dataTransfer.dropEffect = 'move';
-  }
-  var grpEl = ev.currentTarget ? ev.currentTarget.closest('.acc-group') : null;
-  if (grpEl && !grpEl.classList.contains('drag-over-group')) {
-    clearGroupDragHighlights();
-    grpEl.classList.add('drag-over-group');
-  }
-}
-
-function handleGroupDrop(targetGroupId, ev) {
-  ev.preventDefault();
-  ev.stopPropagation();
-  clearGroupDragHighlights();
-
-  var activeCardId = draggedCardId;
-  var fromGrpId = draggedCardFromGroupId;
-  var activeGrpId = draggedGroupId;
-
-  draggedCardId = null;
-  draggedCardFromGroupId = null;
-  draggedGroupId = null;
-
-  if (activeCardId) {
-    var pkg = PACKAGES.find(function(p) { return p.id === activeCardId; });
-    if (!pkg) return;
-    var sourceId = fromGrpId || pkg.groupId || DEFAULT_GROUP_ID;
-    if (sourceId === targetGroupId) {
-      return;
-    }
-
-    var srcGrp = GROUPS.find(function(g) { return g.id === sourceId; });
-    var dstGrp = GROUPS.find(function(g) { return g.id === targetGroupId; });
-    var srcName = srcGrp ? srcGrp.name : DEFAULT_GROUP_NAME;
-    var dstName = dstGrp ? dstGrp.name : DEFAULT_GROUP_NAME;
-
-    showConfirmDialog(
-      'Konfirmasi Pindah Grup',
-      'Item resi <strong>' + esc(pkg.resi) + '</strong> di-drag dari <strong>' + esc(srcName) + '</strong> ke <strong>' + esc(dstName) + '</strong>.<br>Pindahkan item ini ke <strong>' + esc(dstName) + '</strong>?',
-      'Ya',
-      'Tidak',
-      false,
-      function() {
-        applyMovePackageToGroup(activeCardId, targetGroupId);
-      },
-      function() {
-        ren();
-        showToast('Item tetap di ' + srcName);
-      }
-    );
-    return;
-  }
-
-  if (activeGrpId && activeGrpId !== targetGroupId) {
-    var fromIdx = GROUPS.findIndex(function(g) { return g.id === activeGrpId; });
-    var toIdx = GROUPS.findIndex(function(g) { return g.id === targetGroupId; });
-    if (fromIdx !== -1 && toIdx !== -1) {
-      var movedGrp = GROUPS.splice(fromIdx, 1)[0];
-      GROUPS.splice(toIdx, 0, movedGrp);
-      saveTripGroupData();
-      ren();
-      showToast('Urutan grup "' + movedGrp.name + '" diperbarui');
-    }
-  }
+  showToast('Dipindah ke ' + (validGrp ? validGrp.name : DEFAULT_GROUP_NAME));
 }
 
 function fmtCard(r, resi) {
@@ -1125,14 +886,13 @@ function ren() {
   var hasActiveFilter = Boolean(q) || currentTab !== 'all';
 
   c.innerHTML = GROUPS.map(function(grp) {
-    var grpId = grp.id;
-    var totalInGrp = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === grpId; }).length;
-    var shownInGrp = filteredPkgs.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === grpId; });
-    var isOpen = hasActiveFilter ? (shownInGrp.length > 0) : Boolean(GROUP_OPEN_STATE[grpId]);
+    var totalInGrp = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === grp.id; }).length;
+    var shownInGrp = filteredPkgs.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === grp.id; });
+    var isOpen = hasActiveFilter ? (shownInGrp.length > 0) : Boolean(GROUP_OPEN_STATE[grp.id]);
 
     var delBtnHtml = grp.isDefault
       ? '<span class="acc-badge-default">ABSOLUT</span>'
-      : '<button type="button" class="acc-del-btn" onclick="deleteGroup(\'' + grpId + '\',event)">Hapus</button>';
+      : '<button type="button" class="acc-del-btn" onclick="deleteGroup(\'' + grp.id + '\',event)">Hapus</button>';
 
     var cardsHtml = shownInGrp.length
       ? shownInGrp.map(function(p) {
@@ -1151,10 +911,7 @@ function ren() {
           }).join('');
 
           return (
-            '<div class="card ' + (ch ? 'checked ' : '') + (lk ? 'locked' : '') + '" draggable="true" ' +
-              'ondragstart="handleCardDragStart(\'' + p.id + '\',\'' + grpId + '\',event)" ' +
-              'ondragend="handleCardDragEnd(event)" ' +
-              'onclick="tog(\'' + p.id + '\')">' +
+            '<div class="card ' + (ch ? 'checked ' : '') + (lk ? 'locked' : '') + '" onclick="tog(\'' + p.id + '\')">' +
               '<div><input type="checkbox" class="chk-box" ' + (ch ? 'checked ' : '') + (lk ? 'disabled ' : '') + 'onclick="event.stopPropagation();tog(\'' + p.id + '\')"></div>' +
               '<div class="card-body">' + bg + lTag + mTag + '<br>' + fmtCard(p.text, p.resi) + '</div>' +
               '<div class="lock-col" onclick="event.stopPropagation()">' +
@@ -1164,30 +921,19 @@ function ren() {
             '</div>'
           );
         }).join('')
-      : '<div class="empty">' + (hasActiveFilter ? 'Tidak ada item cocok di grup ini.' : 'Belum ada item di grup ini. Drop item ke sini atau gunakan Masuk Grup.') + '</div>';
+      : '<div class="empty">' + (hasActiveFilter ? 'Tidak ada item cocok di grup ini.' : 'Belum ada item di grup ini.') + '</div>';
 
     return (
-      '<div class="acc-group" data-group-id="' + grpId + '" ' +
-        'ondragover="handleGroupDragOver(\'' + grpId + '\',event)" ' +
-        'ondrop="handleGroupDrop(\'' + grpId + '\',event)">' +
-        '<div class="acc-header" ' +
-          'ondragover="handleGroupDragOver(\'' + grpId + '\',event)" ' +
-          'ondrop="handleGroupDrop(\'' + grpId + '\',event)" ' +
-          'onclick="toggleGroupAccordion(\'' + grpId + '\')">' +
+      '<div class="acc-group">' +
+        '<div class="acc-header" onclick="toggleGroupAccordion(\'' + grp.id + '\')">' +
           '<div class="acc-left">' +
-            '<span class="drag-handle" draggable="true" title="Drag untuk geser urutan grup" ' +
-              'onclick="event.stopPropagation()" ' +
-              'ondragstart="handleGroupDragStart(\'' + grpId + '\',event)" ' +
-              'ondragend="handleGroupDragEnd(event)">⋮⋮</span>' +
             '<span class="acc-arrow">' + (isOpen ? '▼' : '▶') + '</span>' +
             '<span class="acc-title">' + esc(grp.name) + '</span>' +
             '<span class="acc-badge">' + totalInGrp + ' Item</span>' +
           '</div>' +
           '<div class="acc-actions">' + delBtnHtml + '</div>' +
         '</div>' +
-        '<div class="acc-body ' + (isOpen ? 'open' : '') + '" ' +
-          'ondragover="handleGroupDragOver(\'' + grpId + '\',event)" ' +
-          'ondrop="handleGroupDrop(\'' + grpId + '\',event)">' + cardsHtml + '</div>' +
+        '<div class="acc-body ' + (isOpen ? 'open' : '') + '">' + cardsHtml + '</div>' +
       '</div>'
     );
   }).join('');
@@ -1268,12 +1014,8 @@ function handleTargetGroupChange() {
   var grp = GROUPS.find(function(g) { return g.id === gId; });
   var cnt = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === gId; }).length;
   var fb = document.getElementById('assignFeedback');
-  fb.style.display = 'flex';
-  fb.style.background = '#1e293b';
-  fb.style.color = '#f8fafc';
-  fb.innerHTML =
-    '<span>Grup: <strong>' + esc(grp ? grp.name : DEFAULT_GROUP_NAME) + '</strong> • Total grup: <strong>' + cnt + '</strong></span>' +
-    '<span>Masuk: <span class="count-highlight">' + sessionAddedToGroupCount + '</span></span>';
+  fb.style.display = 'block';
+  fb.textContent = 'Grup aktif: ' + (grp ? grp.name : DEFAULT_GROUP_NAME) + ' • Total saat ini: ' + cnt + ' item (Masuk sesi ini: ' + sessionAddedToGroupCount + ' item)';
 }
 
 function openAssignModal(mode) {
@@ -1391,14 +1133,12 @@ function processResiIntoSelectedGroup(rawCode, source) {
 
   var fb = document.getElementById('assignFeedback');
   var multiBox = document.getElementById('multiAlertBox');
-  fb.style.display = 'flex';
+  fb.style.display = 'block';
 
   if (!matched.length) {
     fb.style.background = '#78350f';
     fb.style.color = '#fef3c7';
-    fb.innerHTML =
-      '<span>Resi <strong>' + esc(clean) + '</strong> tidak ditemukan</span>' +
-      '<span>Masuk: <span class="count-highlight" style="background:#f59e0b;color:#fff;">0</span></span>';
+    fb.textContent = 'Resi "' + clean + '" tidak ditemukan pada trip ini (0 item masuk ke ' + grpName + ').';
     showToast('Resi tidak ditemukan: ' + clean);
     return;
   }
@@ -1424,20 +1164,16 @@ function processResiIntoSelectedGroup(rawCode, source) {
     });
   });
 
-  var justAddedCount = addedNow || matched.length;
   GROUP_OPEN_STATE[targetGrpId] = true;
   saveTripGroupData();
   ren();
   populateGroupDropdown();
   document.getElementById('targetGroupSelect').value = targetGrpId;
-  playGroupSuccessTone();
 
   var totalInTarget = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === targetGrpId; }).length;
   fb.style.background = '#14532d';
   fb.style.color = '#dcfce7';
-  fb.innerHTML =
-    '<span>Ke <strong>' + esc(grpName) + '</strong> (Total grup: <strong>' + totalInTarget + '</strong>)</span>' +
-    '<span>Masuk: <span class="count-highlight">+' + justAddedCount + ' (' + sessionAddedToGroupCount + ')</span></span>';
+  fb.textContent = 'Berhasil masuk ke "' + grpName + '": ' + (addedNow || matched.length) + ' item (Sesi ini: ' + sessionAddedToGroupCount + ' item • Total di grup: ' + totalInTarget + ' item)';
 
   if (allMultiPeers.length > 0) {
     var firstPkg = matched[0];
@@ -1448,11 +1184,11 @@ function processResiIntoSelectedGroup(rawCode, source) {
       'Nama: <strong>' + esc(firstPkg._rawName || '-') + '</strong><br>' +
       'Alamat: <strong>' + esc(firstPkg._rawAddr || '-') + '</strong><br>' +
       'Resi lain yang sama: <strong>' + esc(peerResis) + '</strong>';
-    showToast('⚠️ Multi paket terdeteksi • Masuk +' + justAddedCount + ' ke ' + grpName);
+    showToast('⚠️ Multi paket terdeteksi (' + firstPkg._rawName + ')');
   } else {
     multiBox.style.display = 'none';
     multiBox.innerHTML = '';
-    showToast('Berhasil masuk <strong>+' + justAddedCount + '</strong> item ke ' + grpName);
+    showToast('Masuk ke ' + grpName + ' (' + sessionAddedToGroupCount + ' item)');
   }
 }
 
