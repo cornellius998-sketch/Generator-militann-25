@@ -6,7 +6,7 @@
   <title>Kurir Workspace &amp; Generator (HTTPS + Grup)</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #f1f5f9; color: #0f172a; margin: 0; padding: 0 0 145px 0; }
+    body { background: #f1f5f9; color: #0f172a; margin: 0; padding: 0 0 165px 0; }
 
     /* GENERATOR / TRIP MANAGER VIEW */
     #generatorView { padding: 16px; }
@@ -99,19 +99,34 @@
     .tag-non { background: #e0f2fe; color: #0369a1; }
     .tag-lock { background: #fde68a; color: #92400e; margin-left: 4px; }
     .tag-multi { background: #fee2e2; color: #b91c1c; margin-left: 4px; }
+    .tag-tf { background: #dbeafe; color: #1d4ed8; margin-left: 4px; }
+
+    /* TRANSFER TOGGLE SWITCH */
+    .tf-row { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; padding: 5px 9px; border-radius: 8px; background: #f8fafc; border: 1px solid #cbd5e1; user-select: none; }
+    .tf-row.active { background: #eff6ff; border-color: #3b82f6; }
+    .tf-label { font-size: 12px; font-weight: 700; color: #334155; }
+    .tf-row.active .tf-label { color: #1d4ed8; }
+    .switch { position: relative; display: inline-block; width: 38px; height: 22px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1; transition: .2s; border-radius: 999px; }
+    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: #fff; transition: .2s; border-radius: 50%; }
+    input:checked + .slider { background-color: #2563eb; }
+    input:checked + .slider:before { transform: translateX(16px); }
 
     .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #cbd5e1; padding: 10px 14px; z-index: 100; }
-    .summary-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; }
-    .total-cod { font-size: 15px; font-weight: 800; color: #15803d; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 12.5px; gap: 8px; }
+    .cod-breakdown { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; gap: 8px; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .total-cash { color: #15803d; }
+    .total-tf { color: #1d4ed8; }
     .bottom-actions { display: flex; gap: 8px; }
     .wa-btn { flex: 1; background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .copy-rep-btn { background: #0f172a; color: #fff; border: none; padding: 12px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .empty { text-align: center; padding: 30px 16px; color: #64748b; font-size: 13.5px; }
 
     /* FAB, TOAST & MODALS */
-    .fab-scan { position: fixed; right: 18px; bottom: 108px; width: 58px; height: 58px; border-radius: 50%; background: #2563eb; color: #fff; border: 3px solid #fff; box-shadow: 0 4px 14px rgba(37,99,235,0.45); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 120; }
+    .fab-scan { position: fixed; right: 18px; bottom: 132px; width: 58px; height: 58px; border-radius: 50%; background: #2563eb; color: #fff; border: 3px solid #fff; box-shadow: 0 4px 14px rgba(37,99,235,0.45); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 120; }
     .fab-scan:active { transform: scale(0.94); }
-    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 320; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25); max-width: 92%; text-align: center; }
+    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 13px; font-weight: 700; z-index: 320; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25); max-width: 92%; text-align: center; }
 
     .scan-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.92); z-index: 250; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
     .scan-box { width: 100%; max-width: 420px; background: #1e293b; color: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
@@ -123,7 +138,7 @@
     .group-assign-strip { padding: 10px 14px; background: #0f172a; border-bottom: 1px solid #334155; }
     .group-assign-strip label { color: #cbd5e1; font-size: 12px; margin-bottom: 4px; }
     .group-assign-strip select { margin-bottom: 0; padding: 8px 10px; font-size: 13px; }
-    .assign-feedback { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #14532d; color: #dcfce7; font-size: 12.5px; font-weight: 700; display: none; }
+    .assign-feedback { margin-top: 8px; padding: 9px 11px; border-radius: 8px; background: #14532d; color: #dcfce7; font-size: 13px; font-weight: 800; display: none; }
     .multi-alert-box { margin-top: 8px; padding: 9px 10px; border-radius: 8px; background: #7f1d1d; color: #fee2e2; border: 1px solid #f87171; font-size: 12px; line-height: 1.4; display: none; }
 
     .cam-area { position: relative; width: 100%; aspect-ratio: 4/3; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -265,7 +280,11 @@
   <div class="bottom-bar">
     <div class="summary-row">
       <span id="summaryText">Terkirim: <strong>0</strong> (0 COD, 0 Non)</span>
-      <span class="total-cod" id="totalCodText">Total: 0 IDR</span>
+      <span id="totalAllCodText" style="font-weight:700;color:#0f172a;">Total COD: 0 IDR</span>
+    </div>
+    <div class="cod-breakdown">
+      <span class="total-cash" id="totalCashText">Cash (Setor): 0 IDR</span>
+      <span class="total-tf" id="totalTransferText">Transfer: 0 IDR</span>
     </div>
     <div class="bottom-actions">
       <button type="button" class="wa-btn" onclick="sendToWhatsApp()">📲 Kirim Laporan WA</button>
@@ -292,19 +311,47 @@ var TITLE_TEXT = '';
 var CHK_KEY = '';
 var LCK_KEY = '';
 var GRP_DATA_KEY = '';
+var TF_KEY = '';
 var checkedIds = new Set();
 var lockedIds = new Set();
+var transferIds = new Set();
 var currentTab = 'all';
 var sessionAddedToGroupCount = 0;
 var lastScannedCode = '';
 var lastScannedTime = 0;
+var audioCtx = null;
+
+function playHighAlertTone() {
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    var now = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(1760, now);
+    osc.frequency.setValueAtTime(2349.32, now + 0.08);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.22, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.23);
+  } catch (e) {}
+}
 
 function showToast(msg) {
   var t = document.getElementById('toast');
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(window._tTimer);
-  window._tTimer = setTimeout(function() { t.style.display = 'none'; }, 2600);
+  window._tTimer = setTimeout(function() { t.style.display = 'none'; }, 2800);
 }
 
 function copyTextSafe(txt, label) {
@@ -573,6 +620,7 @@ function deleteTripById(id) {
     localStorage.removeItem('kurir_checked_' + id);
     localStorage.removeItem('kurir_locked_' + id);
     localStorage.removeItem('kurir_groups_' + id);
+    localStorage.removeItem('kurir_transfer_' + id);
     if (localStorage.getItem(ACTIVE_TRIP_KEY) === id) {
       localStorage.removeItem(ACTIVE_TRIP_KEY);
     }
@@ -640,6 +688,7 @@ function openTripById(id) {
   CHK_KEY = 'kurir_checked_' + tr.id;
   LCK_KEY = 'kurir_locked_' + tr.id;
   GRP_DATA_KEY = 'kurir_groups_' + tr.id;
+  TF_KEY = 'kurir_transfer_' + tr.id;
   currentTab = 'all';
 
   GROUPS = [{ id: DEFAULT_GROUP_ID, name: DEFAULT_GROUP_NAME, isDefault: true }];
@@ -648,9 +697,11 @@ function openTripById(id) {
 
   checkedIds = new Set();
   lockedIds = new Set();
+  transferIds = new Set();
   try {
     checkedIds = new Set(JSON.parse(localStorage.getItem(CHK_KEY) || '[]'));
     lockedIds = new Set(JSON.parse(localStorage.getItem(LCK_KEY) || '[]'));
+    transferIds = new Set(JSON.parse(localStorage.getItem(TF_KEY) || '[]'));
     var savedGrpRaw = JSON.parse(localStorage.getItem(GRP_DATA_KEY) || 'null');
     if (savedGrpRaw && Array.isArray(savedGrpRaw.groups)) {
       GROUPS = savedGrpRaw.groups;
@@ -723,8 +774,15 @@ function deleteGroup(groupId, ev) {
   }
   var grpObj = GROUPS.find(function(g) { return g.id === groupId; });
   var grpName = grpObj ? grpObj.name : 'Grup';
-  var movedCount = 0;
+  var itemCount = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === groupId; }).length;
 
+  var confirmMsg = 'Yakin ingin menghapus grup "' + grpName + '"?' +
+    (itemCount > 0 ? ('\n\nSebanyak ' + itemCount + ' item di dalamnya akan dikembalikan ke Grup Default.') : '');
+  if (!window.confirm(confirmMsg)) {
+    return;
+  }
+
+  var movedCount = 0;
   PACKAGES.forEach(function(p) {
     if (p.groupId === groupId) {
       p.groupId = DEFAULT_GROUP_ID;
@@ -755,13 +813,15 @@ function movePackageToGroup(pkgId, targetGroupId, ev) {
   if (ev) ev.stopPropagation();
   var pkg = PACKAGES.find(function(p) { return p.id === pkgId; });
   if (!pkg) return;
+  if ((pkg.groupId || DEFAULT_GROUP_ID) === targetGroupId) return;
   var validGrp = GROUPS.find(function(g) { return g.id === targetGroupId; });
   var finalGrpId = validGrp ? validGrp.id : DEFAULT_GROUP_ID;
   pkg.groupId = finalGrpId;
   GROUP_OPEN_STATE[finalGrpId] = true;
   saveTripGroupData();
   ren();
-  showToast('Dipindah ke ' + (validGrp ? validGrp.name : DEFAULT_GROUP_NAME));
+  playHighAlertTone();
+  showToast('1 item masuk ke ' + (validGrp ? validGrp.name : DEFAULT_GROUP_NAME));
 }
 
 function fmtCard(r, resi) {
@@ -778,33 +838,76 @@ function fmtCard(r, resi) {
 }
 
 function saveStorage() {
-  if (!CHK_KEY || !LCK_KEY) return;
+  if (!CHK_KEY || !LCK_KEY || !TF_KEY) return;
   try {
     localStorage.setItem(CHK_KEY, JSON.stringify(Array.from(checkedIds)));
     localStorage.setItem(LCK_KEY, JSON.stringify(Array.from(lockedIds)));
+    localStorage.setItem(TF_KEY, JSON.stringify(Array.from(transferIds)));
   } catch (e) {}
 }
 
 function calc() {
-  var cods = [], non = 0, checkedItems = [];
+  var codEntries = [], non = 0, checkedItems = [];
   PACKAGES.forEach(function(p) {
     if (checkedIds.has(p.id)) {
       checkedItems.push(p);
-      if (p.isCod) cods.push(p.codAmount);
-      else non++;
+      if (p.isCod) {
+        codEntries.push({
+          id: p.id,
+          amount: p.codAmount,
+          isTransfer: transferIds.has(p.id)
+        });
+      } else {
+        non++;
+      }
     }
   });
+
   var seen = new Set();
-  var adj = cods.map(function(v) {
-    var cur = v;
+  var adjEntries = codEntries.map(function(entry) {
+    var cur = entry.amount;
     while (seen.has(cur)) {
       cur = (Math.floor(cur / 100) + 1) * 100;
     }
     seen.add(cur);
-    return cur;
+    return {
+      id: entry.id,
+      amount: cur,
+      isTransfer: entry.isTransfer
+    };
   });
-  var tot = adj.reduce(function(a, b) { return a + b; }, 0);
-  return { sel: cods.length + non, codCnt: cods.length, nonCnt: non, adj: adj, tot: tot, checkedItems: checkedItems };
+
+  var cashTot = 0;
+  var tfTot = 0;
+  var cashCnt = 0;
+  var tfCnt = 0;
+
+  adjEntries.forEach(function(item) {
+    if (item.isTransfer) {
+      tfTot += item.amount;
+      tfCnt++;
+    } else {
+      cashTot += item.amount;
+      cashCnt++;
+    }
+  });
+
+  var allCodTot = cashTot + tfTot;
+  var adjAmounts = adjEntries.map(function(x) { return x.amount; });
+
+  return {
+    sel: codEntries.length + non,
+    codCnt: codEntries.length,
+    nonCnt: non,
+    cashCnt: cashCnt,
+    tfCnt: tfCnt,
+    adj: adjAmounts,
+    adjEntries: adjEntries,
+    tot: allCodTot,
+    cashTot: cashTot,
+    tfTot: tfTot,
+    checkedItems: checkedItems
+  };
 }
 
 function upd() {
@@ -813,13 +916,24 @@ function upd() {
   document.getElementById('cntChecked').textContent = r.sel;
   document.getElementById('cntUnchecked').textContent = PACKAGES.length - r.sel;
   document.getElementById('summaryText').innerHTML = 'Terkirim: <strong>' + r.sel + '</strong> (' + r.codCnt + ' COD, ' + r.nonCnt + ' Non)';
-  document.getElementById('totalCodText').textContent = 'Total: ' + fmt(r.tot) + ' IDR';
+  document.getElementById('totalAllCodText').textContent = 'Total COD: ' + fmt(r.tot) + ' IDR';
+  document.getElementById('totalCashText').textContent = 'Cash (Setor): ' + fmt(r.cashTot) + ' IDR (' + r.cashCnt + ')';
+  document.getElementById('totalTransferText').textContent = 'Transfer: ' + fmt(r.tfTot) + ' IDR (' + r.tfCnt + ')';
 }
 
 function tog(id) {
   if (lockedIds.has(id)) return;
   if (checkedIds.has(id)) checkedIds.delete(id);
   else checkedIds.add(id);
+  saveStorage();
+  upd();
+  ren();
+}
+
+function togTransfer(id, isChecked, ev) {
+  if (ev) ev.stopPropagation();
+  if (isChecked) transferIds.add(id);
+  else transferIds.delete(id);
   saveStorage();
   upd();
   ren();
@@ -898,10 +1012,12 @@ function ren() {
       ? shownInGrp.map(function(p) {
           var ch = checkedIds.has(p.id);
           var lk = lockedIds.has(p.id);
+          var isTf = p.isCod && transferIds.has(p.id);
           var isMulti = Boolean(p._naKey && multiMap[p._naKey]);
           var bg = p.isCod
             ? '<span class="tag tag-cod">COD • ' + fmt(p.codAmount) + ' IDR</span>'
             : '<span class="tag tag-non">NON-COD</span>';
+          var tfTag = isTf ? '<span class="tag tag-tf">TRANSFER</span>' : '';
           var lTag = lk ? '<span class="tag tag-lock">TERKUNCI</span>' : '';
           var mTag = isMulti ? '<span class="tag tag-multi">MULTI PAKET</span>' : '';
 
@@ -910,10 +1026,22 @@ function ren() {
             return '<option value="' + gOpt.id + '"' + selAttr + '>' + esc(gOpt.name) + '</option>';
           }).join('');
 
+          var tfSwitchHtml = p.isCod
+            ? (
+              '<div class="tf-row ' + (isTf ? 'active' : '') + '" onclick="event.stopPropagation()">' +
+                '<label class="switch">' +
+                  '<input type="checkbox" ' + (isTf ? 'checked' : '') + ' onchange="togTransfer(\'' + p.id + '\',this.checked,event)">' +
+                  '<span class="slider"></span>' +
+                '</label>' +
+                '<span class="tf-label">Transfer (' + (isTf ? 'Aktif' : 'Cash') + ')</span>' +
+              '</div>'
+            )
+            : '';
+
           return (
             '<div class="card ' + (ch ? 'checked ' : '') + (lk ? 'locked' : '') + '" onclick="tog(\'' + p.id + '\')">' +
               '<div><input type="checkbox" class="chk-box" ' + (ch ? 'checked ' : '') + (lk ? 'disabled ' : '') + 'onclick="event.stopPropagation();tog(\'' + p.id + '\')"></div>' +
-              '<div class="card-body">' + bg + lTag + mTag + '<br>' + fmtCard(p.text, p.resi) + '</div>' +
+              '<div class="card-body">' + bg + tfTag + lTag + mTag + '<br>' + fmtCard(p.text, p.resi) + tfSwitchHtml + '</div>' +
               '<div class="lock-col" onclick="event.stopPropagation()">' +
                 '<button type="button" class="lock-btn" title="Kunci / Buka Kunci" onclick="togLock(\'' + p.id + '\')">' + (lk ? '🔒' : '🔓') + '</button>' +
                 '<select class="move-grp-select" title="Pindah Grup" onchange="movePackageToGroup(\'' + p.id + '\',this.value,event)">' + grpOptionsHtml + '</select>' +
@@ -954,19 +1082,25 @@ function buildReportMessage() {
   ];
   l.push('Detail Item Terkirim:');
   r.checkedItems.forEach(function(item, idx) {
-    var st = item.isCod ? ('COD ' + fmt(item.codAmount) + ' IDR') : 'Non-COD';
+    var st = item.isCod
+      ? ('COD ' + fmt(item.codAmount) + ' IDR' + (transferIds.has(item.id) ? ' [TRANSFER]' : ' [CASH]'))
+      : 'Non-COD';
     var grpObj = GROUPS.find(function(g) { return g.id === (item.groupId || DEFAULT_GROUP_ID); });
     var grpLabel = grpObj ? grpObj.name : DEFAULT_GROUP_NAME;
     l.push('--- Item ' + (idx + 1) + ' [' + st + ' | Grup: ' + grpLabel + '] ---');
     l.push(cleanItemText(item.text));
     l.push('');
   });
-  if (r.adj.length) {
+  if (r.adjEntries.length) {
     l.push('Rincian Nominal COD (' + r.codCnt + ' data):');
-    r.adj.forEach(function(n) { l.push(fmt(n) + ' IDR'); });
+    r.adjEntries.forEach(function(entry) {
+      l.push(fmt(entry.amount) + ' IDR - ' + (entry.isTransfer ? 'Transfer' : 'Cash'));
+    });
     l.push('');
   }
-  l.push('Total: ' + fmt(r.tot) + ' IDR');
+  l.push('Total Cash COD (Wajib Disetor Kurir): ' + fmt(r.cashTot) + ' IDR (' + r.cashCnt + ' COD)');
+  l.push('Total Transfer COD: ' + fmt(r.tfTot) + ' IDR (' + r.tfCnt + ' COD)');
+  l.push('Total Keseluruhan COD: ' + fmt(r.tot) + ' IDR');
   return l.join('\n');
 }
 
@@ -1170,10 +1304,13 @@ function processResiIntoSelectedGroup(rawCode, source) {
   populateGroupDropdown();
   document.getElementById('targetGroupSelect').value = targetGrpId;
 
+  var displayAdded = addedNow || matched.length;
   var totalInTarget = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === targetGrpId; }).length;
   fb.style.background = '#14532d';
   fb.style.color = '#dcfce7';
-  fb.textContent = 'Berhasil masuk ke "' + grpName + '": ' + (addedNow || matched.length) + ' item (Sesi ini: ' + sessionAddedToGroupCount + ' item • Total di grup: ' + totalInTarget + ' item)';
+  fb.textContent = '+' + displayAdded + ' item masuk ke "' + grpName + '" • Sesi ini: ' + sessionAddedToGroupCount + ' item • Total grup: ' + totalInTarget + ' item';
+
+  playHighAlertTone();
 
   if (allMultiPeers.length > 0) {
     var firstPkg = matched[0];
@@ -1184,11 +1321,11 @@ function processResiIntoSelectedGroup(rawCode, source) {
       'Nama: <strong>' + esc(firstPkg._rawName || '-') + '</strong><br>' +
       'Alamat: <strong>' + esc(firstPkg._rawAddr || '-') + '</strong><br>' +
       'Resi lain yang sama: <strong>' + esc(peerResis) + '</strong>';
-    showToast('⚠️ Multi paket terdeteksi (' + firstPkg._rawName + ')');
+    showToast('+' + displayAdded + ' item ke ' + grpName + ' (Total sesi: ' + sessionAddedToGroupCount + ') • Multi paket!');
   } else {
     multiBox.style.display = 'none';
     multiBox.innerHTML = '';
-    showToast('Masuk ke ' + grpName + ' (' + sessionAddedToGroupCount + ' item)');
+    showToast('+' + displayAdded + ' item ke ' + grpName + ' • Total sesi: ' + sessionAddedToGroupCount + ' item');
   }
 }
 
