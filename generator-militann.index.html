@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Kurir Workspace &amp; Generator (HTTPS)</title>
+  <title>Kurir Workspace &amp; Generator (HTTPS + Grup)</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #f1f5f9; color: #0f172a; margin: 0; padding: 0 0 140px 0; }
+    body { background: #f1f5f9; color: #0f172a; margin: 0; padding: 0 0 145px 0; }
 
     /* GENERATOR / TRIP MANAGER VIEW */
     #generatorView { padding: 16px; }
@@ -15,11 +15,11 @@
     p.sub { font-size: 13px; color: #64748b; margin: 0 0 18px 0; line-height: 1.45; }
     .env-banner { display: none; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; margin-bottom: 16px; }
     label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; color: #334155; }
-    input[type="text"], textarea {
+    input[type="text"], textarea, select {
       width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;
       font-size: 14px; margin-bottom: 14px; transition: border 0.2s; background: #fff; color: #0f172a;
     }
-    input:focus, textarea:focus { outline: none; border-color: #2563eb; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: #2563eb; }
     textarea.raw-input { height: 200px; font-family: monospace; font-size: 13px; line-height: 1.45; }
     .row { display: flex; gap: 12px; flex-wrap: wrap; }
     .col { flex: 1; min-width: 200px; }
@@ -60,7 +60,27 @@
     .filter-tabs { display: flex; gap: 8px; margin-top: 10px; }
     .tab-btn { flex: 1; padding: 6px; font-size: 12px; font-weight: 600; border: none; border-radius: 6px; background: #1e293b; color: #94a3b8; cursor: pointer; }
     .tab-btn.active { background: #2563eb; color: #fff; }
-    .list { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+    .group-toolbar { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+    .group-create-input { flex: 1; margin-bottom: 0; padding: 8px 10px; font-size: 13px; border-radius: 7px; border: 1px solid #334155; background: #1e293b; color: #fff; }
+    .group-create-input::placeholder { color: #94a3b8; }
+    .group-add-btn { background: #16a34a; color: #fff; border: none; padding: 8px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .group-assign-btn { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+    /* ACCORDION GROUPS */
+    .list { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .acc-group { background: #e2e8f0; border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; }
+    .acc-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 12px; background: #1e293b; color: #fff; cursor: pointer; user-select: none; }
+    .acc-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .acc-arrow { font-size: 12px; font-weight: 800; color: #93c5fd; width: 16px; text-align: center; }
+    .acc-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .acc-badge { background: #334155; color: #f8fafc; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+    .acc-badge-default { background: #0369a1; color: #e0f2fe; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px; white-space: nowrap; }
+    .acc-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .acc-del-btn { background: #dc2626; color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .acc-body { display: none; padding: 10px; flex-direction: column; gap: 10px; background: #f1f5f9; }
+    .acc-body.open { display: flex; }
+
     .card { background: #fff; border-radius: 10px; padding: 12px; border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: flex; gap: 10px; align-items: flex-start; }
     .card.checked { border-color: #16a34a; background: #f0fdf4; }
     .card.locked { border-color: #d97706; background: #fffbeb; }
@@ -69,26 +89,30 @@
     .resi-inline { display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 1px 6px; border-radius: 5px; font-family: monospace; font-weight: 700; font-size: 13px; color: #0f172a; vertical-align: middle; }
     .copy-resi-btn { display: inline-flex; align-items: center; justify-content: center; background: #e2e8f0; border: none; border-radius: 4px; padding: 2px 5px; cursor: pointer; color: #1e293b; font-size: 12px; }
     .copy-resi-btn:active { background: #2563eb; color: #fff; }
-    .lock-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .lock-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .lock-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; border-radius: 8px; width: 38px; height: 38px; font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .card.locked .lock-btn { background: #fef3c7; border-color: #f59e0b; color: #b45309; }
+    .move-grp-select { width: auto; max-width: 110px; margin-bottom: 0; padding: 5px 6px; font-size: 11.5px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; }
     .wa-link { color: #2563eb; font-weight: 700; text-decoration: underline; }
     .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-bottom: 6px; }
     .tag-cod { background: #fef3c7; color: #b45309; }
     .tag-non { background: #e0f2fe; color: #0369a1; }
     .tag-lock { background: #fde68a; color: #92400e; margin-left: 4px; }
+    .tag-multi { background: #fee2e2; color: #b91c1c; margin-left: 4px; }
+
     .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #cbd5e1; padding: 10px 14px; z-index: 100; }
     .summary-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; }
     .total-cod { font-size: 15px; font-weight: 800; color: #15803d; }
     .bottom-actions { display: flex; gap: 8px; }
     .wa-btn { flex: 1; background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .copy-rep-btn { background: #0f172a; color: #fff; border: none; padding: 12px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .empty { text-align: center; padding: 40px 20px; color: #64748b; font-size: 14px; }
+    .empty { text-align: center; padding: 30px 16px; color: #64748b; font-size: 13.5px; }
 
-    /* FAB & SCANNER */
+    /* FAB, TOAST & MODALS */
     .fab-scan { position: fixed; right: 18px; bottom: 108px; width: 58px; height: 58px; border-radius: 50%; background: #2563eb; color: #fff; border: 3px solid #fff; box-shadow: 0 4px 14px rgba(37,99,235,0.45); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 120; }
     .fab-scan:active { transform: scale(0.94); }
-    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 300; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25); white-space: nowrap; }
+    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 320; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25); max-width: 92%; text-align: center; }
+
     .scan-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.92); z-index: 250; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
     .scan-box { width: 100%; max-width: 420px; background: #1e293b; color: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
     .scan-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #0f172a; }
@@ -96,6 +120,12 @@
     .scan-head-btns { display: flex; gap: 8px; }
     .icon-circle-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: #334155; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .icon-circle-btn.active { background: #2563eb; }
+    .group-assign-strip { padding: 10px 14px; background: #0f172a; border-bottom: 1px solid #334155; }
+    .group-assign-strip label { color: #cbd5e1; font-size: 12px; margin-bottom: 4px; }
+    .group-assign-strip select { margin-bottom: 0; padding: 8px 10px; font-size: 13px; }
+    .assign-feedback { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #14532d; color: #dcfce7; font-size: 12.5px; font-weight: 700; display: none; }
+    .multi-alert-box { margin-top: 8px; padding: 9px 10px; border-radius: 8px; background: #7f1d1d; color: #fee2e2; border: 1px solid #f87171; font-size: 12px; line-height: 1.4; display: none; }
+
     .cam-area { position: relative; width: 100%; aspect-ratio: 4/3; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     #scanVideo { width: 100%; height: 100%; object-fit: cover; }
     .scan-frame { position: absolute; width: 72%; height: 56%; border: 2px solid #38bdf8; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.45); pointer-events: none; }
@@ -119,8 +149,8 @@
 <!-- HALAMAN INPUT & DAFTAR TRIP (BERJALAN LANGSUNG DI HTTPS) -->
 <div id="generatorView">
   <div class="container">
-    <h1>📦 Workspace Trip Kurir (HTTPS)</h1>
-    <p class="sub">Simpan dan buka trip langsung di halaman HTTPS ini tanpa perlu mengunduh file .html baru—akses kamera scan tetap aktif dan data tersimpan lokal di browser.</p>
+    <h1>📦 Workspace Trip Kurir (HTTPS + Grup)</h1>
+    <p class="sub">Simpan dan buka trip langsung di halaman HTTPS ini tanpa perlu mengunduh file .html baru. Semua item baru otomatis masuk ke <strong>Grup Default</strong>.</p>
 
     <div id="envBanner" class="env-banner"></div>
 
@@ -131,7 +161,7 @@
       </div>
       <div class="col">
         <label for="courierName">Nama Kurir / Trip / Angkatan</label>
-        <input type="text" id="courierName" placeholder="Contoh: Test patke / AA11 Angkatan 1">
+        <input type="text" id="courierName" placeholder="Contoh: Patke njajal trip">
       </div>
     </div>
 
@@ -162,7 +192,7 @@
       <div class="header-title" id="wsTitle">📦 Trip Aktif</div>
       <div class="header-right">
         <div class="badge-count" id="matchCount">0 Tampil</div>
-        <button type="button" class="switch-trip-btn" onclick="openGeneratorView()">☰ Trip / Buat Baru</button>
+        <button type="button" class="switch-trip-btn" onclick="openGeneratorView()">☰ Trip</button>
       </div>
     </div>
     <div class="search-wrap">
@@ -174,18 +204,23 @@
       <button type="button" class="tab-btn" id="tabUnchecked" onclick="setTab('unchecked')">Belum (<span id="cntUnchecked">0</span>)</button>
       <button type="button" class="tab-btn" id="tabChecked" onclick="setTab('checked')">Terkirim (<span id="cntChecked">0</span>)</button>
     </div>
+    <div class="group-toolbar">
+      <input type="text" id="newGroupName" class="group-create-input" placeholder="Nama grup baru (misal: Jalur Pakis)..." onkeydown="if(event.key==='Enter')createGroup()">
+      <button type="button" class="group-add-btn" onclick="createGroup()">+ Grup</button>
+      <button type="button" class="group-assign-btn" onclick="openAssignModal()">📥 Masuk Grup</button>
+    </div>
   </div>
 
   <div class="list" id="packageList"></div>
 
-  <button type="button" class="fab-scan" onclick="openScanner()" title="Scan Barcode / QR Resi" aria-label="Scan Barcode">
+  <button type="button" class="fab-scan" onclick="openAssignModal('camera')" title="Scan Barcode / QR &amp; Masukkan ke Grup" aria-label="Scan Barcode">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
   </button>
 
   <div class="scan-modal" id="scanModal">
     <div class="scan-box">
       <div class="scan-head">
-        <div class="scan-head-title">📷 Scan QR / Barcode Resi</div>
+        <div class="scan-head-title">📥 Masukkan Item ke Grup (Scan / Manual)</div>
         <div class="scan-head-btns">
           <button type="button" class="icon-circle-btn" id="toggleManualBtn" onclick="toggleManualInput()" title="Input Manual / Paste Resi">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
@@ -193,6 +228,14 @@
           <button type="button" class="icon-circle-btn" onclick="closeScanner()" title="Tutup">✕</button>
         </div>
       </div>
+
+      <div class="group-assign-strip">
+        <label for="targetGroupSelect">Pilih Grup Tujuan:</label>
+        <select id="targetGroupSelect" onchange="handleTargetGroupChange()"></select>
+        <div class="assign-feedback" id="assignFeedback"></div>
+        <div class="multi-alert-box" id="multiAlertBox"></div>
+      </div>
+
       <div class="cam-area" id="camArea">
         <video id="scanVideo" playsinline muted></video>
         <div class="scan-frame" id="scanFrame"><div class="scan-line"></div></div>
@@ -205,15 +248,17 @@
           </div>
         </div>
       </div>
+
       <div class="manual-panel" id="manualPanel">
-        <label for="manualResiInput">Barcode lecek/kusam? Paste atau ketik nomor resi:</label>
+        <label for="manualResiInput">Input Manual / Paste Resi (bisa 1 resi atau beberapa resi dipisah spasi/koma/baris):</label>
         <div class="manual-row">
-          <input type="text" id="manualResiInput" class="manual-input" placeholder="Paste resi SPXID0..." onkeydown="if(event.key==='Enter')submitManualResi()">
+          <input type="text" id="manualResiInput" class="manual-input" placeholder="Contoh: SPXID06245944409C" onkeydown="if(event.key==='Enter')submitManualResi()">
           <button type="button" class="manual-submit" onclick="pasteToManual()">Paste</button>
-          <button type="button" class="manual-submit" style="background:#2563eb" onclick="submitManualResi()">Cari</button>
+          <button type="button" class="manual-submit" style="background:#2563eb" onclick="submitManualResi()">Masukkan</button>
         </div>
       </div>
-      <div class="scan-foot" id="scanStatus">Arahkan kamera ke QR Code atau Barcode 1D resi</div>
+
+      <div class="scan-foot" id="scanStatus">Arahkan kamera ke QR Code atau Barcode 1D resi, atau klik ikon pensil untuk Input Manual</div>
     </div>
   </div>
 
@@ -230,6 +275,9 @@
 </div>
 
 <script>
+var DEFAULT_GROUP_ID = 'grp_default';
+var DEFAULT_GROUP_NAME = 'Grup Default';
+
 var TRIPS_STORAGE_KEY = 'militan_trips_v1';
 var ACTIVE_TRIP_KEY = 'militan_active_trip_id_v1';
 var ADMIN_WA_KEY = 'militan_admin_wa';
@@ -237,20 +285,26 @@ var ADMIN_WA_KEY = 'militan_admin_wa';
 var trips = [];
 var activeTripId = null;
 var PACKAGES = [];
+var GROUPS = [];
+var GROUP_OPEN_STATE = {};
 var ADMIN_WA = '';
 var TITLE_TEXT = '';
 var CHK_KEY = '';
 var LCK_KEY = '';
+var GRP_DATA_KEY = '';
 var checkedIds = new Set();
 var lockedIds = new Set();
 var currentTab = 'all';
+var sessionAddedToGroupCount = 0;
+var lastScannedCode = '';
+var lastScannedTime = 0;
 
 function showToast(msg) {
   var t = document.getElementById('toast');
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(window._tTimer);
-  window._tTimer = setTimeout(function() { t.style.display = 'none'; }, 2200);
+  window._tTimer = setTimeout(function() { t.style.display = 'none'; }, 2600);
 }
 
 function copyTextSafe(txt, label) {
@@ -329,6 +383,63 @@ function normalizeSpxTextAndResi(block) {
   };
 }
 
+function extractNameAndAddress(text, resi) {
+  var lines = String(text || '').split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+  var filtered = lines.filter(function(l) {
+    if (/^Receiver Information$/i.test(l)) return false;
+    if (/^Tel:\s*/i.test(l)) return false;
+    if (/^COD(\s+Cek\s+Dulu)?$/i.test(l)) return false;
+    if (/^NON-?COD$/i.test(l)) return false;
+    if (/^[\d.]+\s*IDR$/i.test(l)) return false;
+    if (resi && l.toUpperCase().indexOf(resi.toUpperCase()) !== -1) return false;
+    return true;
+  });
+
+  var rawName = filtered.length > 0 ? filtered[0] : '';
+  var rawAddr = filtered.length > 1 ? filtered.slice(1).join(' ') : '';
+
+  var normName = rawName.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  var normAddr = rawAddr.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  return {
+    rawName: rawName,
+    rawAddr: rawAddr,
+    key: (normName && normAddr) ? (normName + '||' + normAddr) : ''
+  };
+}
+
+function computeMultiPackageMap(pkgs) {
+  var byNameAddr = {};
+  pkgs.forEach(function(p) {
+    var info = extractNameAndAddress(p.text, p.resi);
+    p._naKey = info.key;
+    p._rawName = info.rawName;
+    p._rawAddr = info.rawAddr;
+    if (!info.key) return;
+    if (!byNameAddr[info.key]) byNameAddr[info.key] = [];
+    byNameAddr[info.key].push(p);
+  });
+
+  var multiMap = {};
+  Object.keys(byNameAddr).forEach(function(k) {
+    var list = byNameAddr[k];
+    var distinctResis = new Set(list.map(function(x) { return (x.resi || '').toUpperCase(); }));
+    if (list.length > 1 && distinctResis.size > 1) {
+      multiMap[k] = list;
+    }
+  });
+  return multiMap;
+}
+
+function getMultiPeersForPackage(pkg, allPkgs) {
+  if (!pkg || !pkg._naKey) return [];
+  var peers = allPkgs.filter(function(other) {
+    return other.id !== pkg.id &&
+      other._naKey === pkg._naKey &&
+      (other.resi || '').toUpperCase() !== (pkg.resi || '').toUpperCase();
+  });
+  return peers;
+}
+
 function parsePackagesFromRaw(rawText) {
   var blocks = [];
   if (/Receiver Information/i.test(rawText)) {
@@ -350,7 +461,8 @@ function parsePackagesFromRaw(rawText) {
       resi: parsed.resi,
       text: parsed.cleanText,
       isCod: isCod && codAmount > 0,
-      codAmount: codAmount
+      codAmount: codAmount,
+      groupId: DEFAULT_GROUP_ID
     };
   });
 }
@@ -441,8 +553,8 @@ function saveTripOnly() {
   renderSavedTripsList();
   var statusEl = document.getElementById('statusMsg');
   statusEl.style.color = '#15803d';
-  statusEl.textContent = 'Trip "' + newTrip.title + '" (' + newTrip.packages.length + ' paket) tersimpan.';
-  showToast('Trip tersimpan');
+  statusEl.textContent = 'Trip "' + newTrip.title + '" (' + newTrip.packages.length + ' paket) tersimpan di Grup Default.';
+  showToast('Trip tersimpan di Grup Default');
 }
 
 function saveAndOpenTrip() {
@@ -460,6 +572,7 @@ function deleteTripById(id) {
   try {
     localStorage.removeItem('kurir_checked_' + id);
     localStorage.removeItem('kurir_locked_' + id);
+    localStorage.removeItem('kurir_groups_' + id);
     if (localStorage.getItem(ACTIVE_TRIP_KEY) === id) {
       localStorage.removeItem(ACTIVE_TRIP_KEY);
     }
@@ -468,25 +581,93 @@ function deleteTripById(id) {
   showToast('Trip dihapus');
 }
 
+function ensureDefaultGroupAndPkgAssignments() {
+  var hasDefault = GROUPS.some(function(g) { return g.id === DEFAULT_GROUP_ID; });
+  if (!hasDefault) {
+    GROUPS.unshift({ id: DEFAULT_GROUP_ID, name: DEFAULT_GROUP_NAME, isDefault: true });
+  } else {
+    GROUPS = GROUPS.map(function(g) {
+      if (g.id === DEFAULT_GROUP_ID) {
+        return { id: DEFAULT_GROUP_ID, name: DEFAULT_GROUP_NAME, isDefault: true };
+      }
+      return { id: g.id, name: g.name, isDefault: false };
+    });
+  }
+
+  var validIds = new Set(GROUPS.map(function(g) { return g.id; }));
+  PACKAGES.forEach(function(p) {
+    if (!p.groupId || !validIds.has(p.groupId)) {
+      p.groupId = DEFAULT_GROUP_ID;
+    }
+  });
+
+  if (typeof GROUP_OPEN_STATE[DEFAULT_GROUP_ID] !== 'boolean') {
+    GROUP_OPEN_STATE[DEFAULT_GROUP_ID] = true;
+  }
+}
+
+function saveTripGroupData() {
+  ensureDefaultGroupAndPkgAssignments();
+  try {
+    if (GRP_DATA_KEY) {
+      localStorage.setItem(GRP_DATA_KEY, JSON.stringify({
+        groups: GROUPS,
+        openState: GROUP_OPEN_STATE,
+        pkgGroups: PACKAGES.reduce(function(acc, p) {
+          acc[p.id] = p.groupId;
+          return acc;
+        }, {})
+      }));
+    }
+    var trIdx = trips.findIndex(function(t) { return t.id === activeTripId; });
+    if (trIdx !== -1) {
+      trips[trIdx].packages = PACKAGES;
+      persistTrips();
+    }
+  } catch (e) {}
+}
+
 function openTripById(id) {
   var tr = trips.find(function(t) { return t.id === id; });
   if (!tr) return;
 
   activeTripId = tr.id;
-  PACKAGES = tr.packages || [];
+  PACKAGES = Array.isArray(tr.packages) ? tr.packages.map(function(p) {
+    return Object.assign({}, p, { groupId: p.groupId || DEFAULT_GROUP_ID });
+  }) : [];
   ADMIN_WA = tr.adminWa || '';
   TITLE_TEXT = tr.title || 'Data Paket Lapangan';
   CHK_KEY = 'kurir_checked_' + tr.id;
   LCK_KEY = 'kurir_locked_' + tr.id;
+  GRP_DATA_KEY = 'kurir_groups_' + tr.id;
   currentTab = 'all';
+
+  GROUPS = [{ id: DEFAULT_GROUP_ID, name: DEFAULT_GROUP_NAME, isDefault: true }];
+  GROUP_OPEN_STATE = {};
+  GROUP_OPEN_STATE[DEFAULT_GROUP_ID] = true;
 
   checkedIds = new Set();
   lockedIds = new Set();
   try {
     checkedIds = new Set(JSON.parse(localStorage.getItem(CHK_KEY) || '[]'));
     lockedIds = new Set(JSON.parse(localStorage.getItem(LCK_KEY) || '[]'));
+    var savedGrpRaw = JSON.parse(localStorage.getItem(GRP_DATA_KEY) || 'null');
+    if (savedGrpRaw && Array.isArray(savedGrpRaw.groups)) {
+      GROUPS = savedGrpRaw.groups;
+      if (savedGrpRaw.openState && typeof savedGrpRaw.openState === 'object') {
+        GROUP_OPEN_STATE = savedGrpRaw.openState;
+      }
+      if (savedGrpRaw.pkgGroups && typeof savedGrpRaw.pkgGroups === 'object') {
+        PACKAGES.forEach(function(p) {
+          if (savedGrpRaw.pkgGroups[p.id]) p.groupId = savedGrpRaw.pkgGroups[p.id];
+        });
+      }
+    }
     localStorage.setItem(ACTIVE_TRIP_KEY, tr.id);
   } catch (e) {}
+
+  ensureDefaultGroupAndPkgAssignments();
+  saveTripGroupData();
 
   document.getElementById('wsTitle').textContent = '📦 ' + TITLE_TEXT;
   document.getElementById('searchInput').value = '';
@@ -506,6 +687,81 @@ function openGeneratorView() {
   document.getElementById('generatorView').style.display = 'block';
   renderSavedTripsList();
   window.scrollTo(0, 0);
+}
+
+function createGroup() {
+  var inp = document.getElementById('newGroupName');
+  var name = (inp.value || '').trim();
+  if (!name) {
+    showToast('Masukkan nama grup baru dulu');
+    inp.focus();
+    return;
+  }
+  if (name.toLowerCase() === DEFAULT_GROUP_NAME.toLowerCase()) {
+    showToast('Nama "' + DEFAULT_GROUP_NAME + '" bersifat absolut');
+    return;
+  }
+  var exists = GROUPS.some(function(g) { return g.name.toLowerCase() === name.toLowerCase(); });
+  if (exists) {
+    showToast('Grup "' + name + '" sudah ada');
+    return;
+  }
+  var newId = 'grp_' + Date.now();
+  GROUPS.push({ id: newId, name: name, isDefault: false });
+  GROUP_OPEN_STATE[newId] = true;
+  inp.value = '';
+  saveTripGroupData();
+  ren();
+  showToast('Grup "' + name + '" dibuat');
+}
+
+function deleteGroup(groupId, ev) {
+  if (ev) ev.stopPropagation();
+  if (groupId === DEFAULT_GROUP_ID) {
+    showToast('Grup Default tidak dapat dihapus');
+    return;
+  }
+  var grpObj = GROUPS.find(function(g) { return g.id === groupId; });
+  var grpName = grpObj ? grpObj.name : 'Grup';
+  var movedCount = 0;
+
+  PACKAGES.forEach(function(p) {
+    if (p.groupId === groupId) {
+      p.groupId = DEFAULT_GROUP_ID;
+      movedCount++;
+    }
+  });
+
+  GROUPS = GROUPS.filter(function(g) { return g.id !== groupId; });
+  delete GROUP_OPEN_STATE[groupId];
+  GROUP_OPEN_STATE[DEFAULT_GROUP_ID] = true;
+  saveTripGroupData();
+  ren();
+
+  if (movedCount > 0) {
+    showToast('Grup "' + grpName + '" dihapus • ' + movedCount + ' item kembali ke Grup Default');
+  } else {
+    showToast('Grup "' + grpName + '" dihapus');
+  }
+}
+
+function toggleGroupAccordion(groupId) {
+  GROUP_OPEN_STATE[groupId] = !GROUP_OPEN_STATE[groupId];
+  saveTripGroupData();
+  ren();
+}
+
+function movePackageToGroup(pkgId, targetGroupId, ev) {
+  if (ev) ev.stopPropagation();
+  var pkg = PACKAGES.find(function(p) { return p.id === pkgId; });
+  if (!pkg) return;
+  var validGrp = GROUPS.find(function(g) { return g.id === targetGroupId; });
+  var finalGrpId = validGrp ? validGrp.id : DEFAULT_GROUP_ID;
+  pkg.groupId = finalGrpId;
+  GROUP_OPEN_STATE[finalGrpId] = true;
+  saveTripGroupData();
+  ren();
+  showToast('Dipindah ke ' + (validGrp ? validGrp.name : DEFAULT_GROUP_NAME));
 }
 
 function fmtCard(r, resi) {
@@ -605,9 +861,12 @@ function clearSearch() {
 }
 
 function ren() {
+  ensureDefaultGroupAndPkgAssignments();
+  var multiMap = computeMultiPackageMap(PACKAGES);
   var q = document.getElementById('searchInput').value.trim().toLowerCase();
   var c = document.getElementById('packageList');
-  var f = PACKAGES.filter(function(p) {
+
+  var filteredPkgs = PACKAGES.filter(function(p) {
     var ch = checkedIds.has(p.id);
     if (currentTab === 'checked' && !ch) return false;
     if (currentTab === 'unchecked' && ch) return false;
@@ -616,23 +875,65 @@ function ren() {
     var normQ = q.replace(/\s+/g, '');
     return normHay.indexOf(q) !== -1 || normHay.replace(/\s+/g, '').indexOf(normQ) !== -1;
   });
-  document.getElementById('matchCount').textContent = f.length + ' Tampil';
-  if (!f.length) {
-    c.innerHTML = '<div class="empty">Tidak ada data yang cocok.</div>';
+
+  document.getElementById('matchCount').textContent = filteredPkgs.length + ' Tampil';
+
+  if (!PACKAGES.length) {
+    c.innerHTML = '<div class="empty">Belum ada data paket pada trip ini.</div>';
     return;
   }
-  c.innerHTML = f.map(function(p) {
-    var ch = checkedIds.has(p.id);
-    var lk = lockedIds.has(p.id);
-    var bg = p.isCod
-      ? '<span class="tag tag-cod">COD • ' + fmt(p.codAmount) + ' IDR</span>'
-      : '<span class="tag tag-non">NON-COD</span>';
-    var lTag = lk ? '<span class="tag tag-lock">TERKUNCI</span>' : '';
+
+  var hasActiveFilter = Boolean(q) || currentTab !== 'all';
+
+  c.innerHTML = GROUPS.map(function(grp) {
+    var totalInGrp = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === grp.id; }).length;
+    var shownInGrp = filteredPkgs.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === grp.id; });
+    var isOpen = hasActiveFilter ? (shownInGrp.length > 0) : Boolean(GROUP_OPEN_STATE[grp.id]);
+
+    var delBtnHtml = grp.isDefault
+      ? '<span class="acc-badge-default">ABSOLUT</span>'
+      : '<button type="button" class="acc-del-btn" onclick="deleteGroup(\'' + grp.id + '\',event)">Hapus</button>';
+
+    var cardsHtml = shownInGrp.length
+      ? shownInGrp.map(function(p) {
+          var ch = checkedIds.has(p.id);
+          var lk = lockedIds.has(p.id);
+          var isMulti = Boolean(p._naKey && multiMap[p._naKey]);
+          var bg = p.isCod
+            ? '<span class="tag tag-cod">COD • ' + fmt(p.codAmount) + ' IDR</span>'
+            : '<span class="tag tag-non">NON-COD</span>';
+          var lTag = lk ? '<span class="tag tag-lock">TERKUNCI</span>' : '';
+          var mTag = isMulti ? '<span class="tag tag-multi">MULTI PAKET</span>' : '';
+
+          var grpOptionsHtml = GROUPS.map(function(gOpt) {
+            var selAttr = gOpt.id === (p.groupId || DEFAULT_GROUP_ID) ? ' selected' : '';
+            return '<option value="' + gOpt.id + '"' + selAttr + '>' + esc(gOpt.name) + '</option>';
+          }).join('');
+
+          return (
+            '<div class="card ' + (ch ? 'checked ' : '') + (lk ? 'locked' : '') + '" onclick="tog(\'' + p.id + '\')">' +
+              '<div><input type="checkbox" class="chk-box" ' + (ch ? 'checked ' : '') + (lk ? 'disabled ' : '') + 'onclick="event.stopPropagation();tog(\'' + p.id + '\')"></div>' +
+              '<div class="card-body">' + bg + lTag + mTag + '<br>' + fmtCard(p.text, p.resi) + '</div>' +
+              '<div class="lock-col" onclick="event.stopPropagation()">' +
+                '<button type="button" class="lock-btn" title="Kunci / Buka Kunci" onclick="togLock(\'' + p.id + '\')">' + (lk ? '🔒' : '🔓') + '</button>' +
+                '<select class="move-grp-select" title="Pindah Grup" onchange="movePackageToGroup(\'' + p.id + '\',this.value,event)">' + grpOptionsHtml + '</select>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('')
+      : '<div class="empty">' + (hasActiveFilter ? 'Tidak ada item cocok di grup ini.' : 'Belum ada item di grup ini.') + '</div>';
+
     return (
-      '<div class="card ' + (ch ? 'checked ' : '') + (lk ? 'locked' : '') + '" onclick="tog(\'' + p.id + '\')">' +
-        '<div><input type="checkbox" class="chk-box" ' + (ch ? 'checked ' : '') + (lk ? 'disabled ' : '') + 'onclick="event.stopPropagation();tog(\'' + p.id + '\')"></div>' +
-        '<div class="card-body">' + bg + lTag + '<br>' + fmtCard(p.text, p.resi) + '</div>' +
-        '<div class="lock-col"><button type="button" class="lock-btn" title="Kunci / Buka Kunci" onclick="event.stopPropagation();togLock(\'' + p.id + '\')">' + (lk ? '🔒' : '🔓') + '</button></div>' +
+      '<div class="acc-group">' +
+        '<div class="acc-header" onclick="toggleGroupAccordion(\'' + grp.id + '\')">' +
+          '<div class="acc-left">' +
+            '<span class="acc-arrow">' + (isOpen ? '▼' : '▶') + '</span>' +
+            '<span class="acc-title">' + esc(grp.name) + '</span>' +
+            '<span class="acc-badge">' + totalInGrp + ' Item</span>' +
+          '</div>' +
+          '<div class="acc-actions">' + delBtnHtml + '</div>' +
+        '</div>' +
+        '<div class="acc-body ' + (isOpen ? 'open' : '') + '">' + cardsHtml + '</div>' +
       '</div>'
     );
   }).join('');
@@ -654,7 +955,9 @@ function buildReportMessage() {
   l.push('Detail Item Terkirim:');
   r.checkedItems.forEach(function(item, idx) {
     var st = item.isCod ? ('COD ' + fmt(item.codAmount) + ' IDR') : 'Non-COD';
-    l.push('--- Item ' + (idx + 1) + ' [' + st + '] ---');
+    var grpObj = GROUPS.find(function(g) { return g.id === (item.groupId || DEFAULT_GROUP_ID); });
+    var grpLabel = grpObj ? grpObj.name : DEFAULT_GROUP_NAME;
+    l.push('--- Item ' + (idx + 1) + ' [' + st + ' | Grup: ' + grpLabel + '] ---');
     l.push(cleanItemText(item.text));
     l.push('');
   });
@@ -688,16 +991,60 @@ function copyReportText() {
   copyTextSafe(rawMsg, 'Laporan tersalin! Silakan paste ke WA Admin.');
 }
 
+/* ASSIGN TO GROUP VIA CAMERA SCAN & MANUAL INPUT */
 var scanStream = null, scanTimer = null, barcodeDetector = null;
 
-function openScanner() {
+function populateGroupDropdown() {
+  ensureDefaultGroupAndPkgAssignments();
+  var sel = document.getElementById('targetGroupSelect');
+  var prevVal = sel.value;
+  sel.innerHTML = GROUPS.map(function(g) {
+    var cnt = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === g.id; }).length;
+    return '<option value="' + g.id + '">' + esc(g.name) + ' (' + cnt + ' item)</option>';
+  }).join('');
+  if (prevVal && GROUPS.some(function(g) { return g.id === prevVal; })) {
+    sel.value = prevVal;
+  } else {
+    sel.value = DEFAULT_GROUP_ID;
+  }
+}
+
+function handleTargetGroupChange() {
+  var gId = document.getElementById('targetGroupSelect').value;
+  var grp = GROUPS.find(function(g) { return g.id === gId; });
+  var cnt = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === gId; }).length;
+  var fb = document.getElementById('assignFeedback');
+  fb.style.display = 'block';
+  fb.textContent = 'Grup aktif: ' + (grp ? grp.name : DEFAULT_GROUP_NAME) + ' • Total saat ini: ' + cnt + ' item (Masuk sesi ini: ' + sessionAddedToGroupCount + ' item)';
+}
+
+function openAssignModal(mode) {
+  sessionAddedToGroupCount = 0;
+  lastScannedCode = '';
+  lastScannedTime = 0;
+  populateGroupDropdown();
+  handleTargetGroupChange();
+
+  var multiBox = document.getElementById('multiAlertBox');
+  multiBox.style.display = 'none';
+  multiBox.innerHTML = '';
+
   document.getElementById('scanModal').style.display = 'flex';
   document.getElementById('permAlert').style.display = 'none';
-  document.getElementById('scanVideo').style.display = 'block';
-  document.getElementById('scanFrame').style.display = 'block';
-  document.getElementById('manualPanel').style.display = 'none';
-  document.getElementById('toggleManualBtn').classList.remove('active');
-  startCamera();
+
+  if (mode === 'manual') {
+    showManualOnly();
+  } else {
+    document.getElementById('scanVideo').style.display = 'block';
+    document.getElementById('scanFrame').style.display = 'block';
+    document.getElementById('manualPanel').style.display = 'none';
+    document.getElementById('toggleManualBtn').classList.remove('active');
+    startCamera();
+  }
+}
+
+function openScanner() {
+  openAssignModal('camera');
 }
 
 function closeScanner() {
@@ -753,22 +1100,96 @@ function submitManualResi() {
     showToast('Masukkan nomor resi dulu');
     return;
   }
-  handleScannedCode(val);
+  var tokens = val.split(/[\s,;]+/).map(function(s) { return s.trim(); }).filter(Boolean);
+  if (!tokens.length) tokens = [val];
+  tokens.forEach(function(tok) {
+    processResiIntoSelectedGroup(tok, 'manual');
+  });
+  document.getElementById('manualResiInput').value = '';
 }
 
 function handleScannedCode(rawCode) {
-  var clean = rawCode.trim().toUpperCase().replace(/^SPXIDO/, 'SPXID0');
-  closeScanner();
-  setTab('all');
-  var inp = document.getElementById('searchInput');
-  inp.value = clean;
-  document.getElementById('clearBtn').style.display = 'flex';
-  ren();
-  var found = PACKAGES.find(function(p) {
-    return p.resi.toUpperCase() === clean || p.text.toUpperCase().indexOf(clean) !== -1;
+  var now = Date.now();
+  var norm = String(rawCode || '').trim().toUpperCase().replace(/^SPXIDO/, 'SPXID0');
+  if (!norm) return;
+  if (norm === lastScannedCode && (now - lastScannedTime) < 1600) return;
+  lastScannedCode = norm;
+  lastScannedTime = now;
+  processResiIntoSelectedGroup(norm, 'camera');
+}
+
+function processResiIntoSelectedGroup(rawCode, source) {
+  computeMultiPackageMap(PACKAGES);
+  var clean = String(rawCode || '').trim().toUpperCase().replace(/^SPXIDO/, 'SPXID0');
+  var targetGrpId = document.getElementById('targetGroupSelect').value || DEFAULT_GROUP_ID;
+  var grpObj = GROUPS.find(function(g) { return g.id === targetGrpId; });
+  var grpName = grpObj ? grpObj.name : DEFAULT_GROUP_NAME;
+
+  var matched = PACKAGES.filter(function(p) {
+    var pResi = (p.resi || '').toUpperCase();
+    var pText = (p.text || '').toUpperCase();
+    return pResi === clean || pResi.indexOf(clean) !== -1 || pText.indexOf(clean) !== -1;
   });
-  if (found) showToast('Ditemukan: ' + found.resi);
-  else showToast('Filter resi: ' + clean);
+
+  var fb = document.getElementById('assignFeedback');
+  var multiBox = document.getElementById('multiAlertBox');
+  fb.style.display = 'block';
+
+  if (!matched.length) {
+    fb.style.background = '#78350f';
+    fb.style.color = '#fef3c7';
+    fb.textContent = 'Resi "' + clean + '" tidak ditemukan pada trip ini (0 item masuk ke ' + grpName + ').';
+    showToast('Resi tidak ditemukan: ' + clean);
+    return;
+  }
+
+  var addedNow = 0;
+  var allMultiPeers = [];
+
+  matched.forEach(function(pkg) {
+    if ((pkg.groupId || DEFAULT_GROUP_ID) !== targetGrpId) {
+      pkg.groupId = targetGrpId;
+      addedNow++;
+      sessionAddedToGroupCount++;
+    } else if (source === 'manual' && matched.length === 1) {
+      sessionAddedToGroupCount++;
+      addedNow = 1;
+    }
+
+    var peers = getMultiPeersForPackage(pkg, PACKAGES);
+    peers.forEach(function(pr) {
+      if (!allMultiPeers.some(function(x) { return x.id === pr.id; })) {
+        allMultiPeers.push(pr);
+      }
+    });
+  });
+
+  GROUP_OPEN_STATE[targetGrpId] = true;
+  saveTripGroupData();
+  ren();
+  populateGroupDropdown();
+  document.getElementById('targetGroupSelect').value = targetGrpId;
+
+  var totalInTarget = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === targetGrpId; }).length;
+  fb.style.background = '#14532d';
+  fb.style.color = '#dcfce7';
+  fb.textContent = 'Berhasil masuk ke "' + grpName + '": ' + (addedNow || matched.length) + ' item (Sesi ini: ' + sessionAddedToGroupCount + ' item • Total di grup: ' + totalInTarget + ' item)';
+
+  if (allMultiPeers.length > 0) {
+    var firstPkg = matched[0];
+    var peerResis = allMultiPeers.map(function(pr) { return pr.resi; }).join(', ');
+    multiBox.style.display = 'block';
+    multiBox.innerHTML =
+      '⚠️ <strong>NOTIF MULTI PAKET!</strong> Nama &amp; alamat sama persis dengan resi berbeda terdeteksi.<br>' +
+      'Nama: <strong>' + esc(firstPkg._rawName || '-') + '</strong><br>' +
+      'Alamat: <strong>' + esc(firstPkg._rawAddr || '-') + '</strong><br>' +
+      'Resi lain yang sama: <strong>' + esc(peerResis) + '</strong>';
+    showToast('⚠️ Multi paket terdeteksi (' + firstPkg._rawName + ')');
+  } else {
+    multiBox.style.display = 'none';
+    multiBox.innerHTML = '';
+    showToast('Masuk ke ' + grpName + ' (' + sessionAddedToGroupCount + ' item)');
+  }
 }
 
 function requestCameraAgain() {
@@ -795,7 +1216,7 @@ function startCamera() {
       var video = document.getElementById('scanVideo');
       video.srcObject = stream;
       video.play();
-      status.textContent = 'Arahkan ke QR Code atau Barcode 1D resi...';
+      status.textContent = 'Arahkan ke QR Code atau Barcode 1D resi untuk masuk ke grup terpilih...';
       initBarcodeLoop(video);
     })
     .catch(function() {
