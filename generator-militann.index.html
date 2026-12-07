@@ -128,7 +128,7 @@
     /* FAB, TOAST & MODALS */
     .fab-scan { position: fixed; right: 18px; bottom: 132px; width: 58px; height: 58px; border-radius: 50%; background: #2563eb; color: #fff; border: 3px solid #fff; box-shadow: 0 4px 14px rgba(37,99,235,0.45); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 120; }
     .fab-scan:active { transform: scale(0.94); }
-    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 13px; font-weight: 700; z-index: 360; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25); max-width: 92%; text-align: center; }
+    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 13px; font-weight: 700; z-index: 380; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25); max-width: 92%; text-align: center; }
 
     .scan-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.92); z-index: 250; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
     .scan-box { width: 100%; max-width: 420px; background: #1e293b; color: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4); max-height: 92vh; overflow-y: auto; }
@@ -137,15 +137,26 @@
     .scan-head-btns { display: flex; gap: 8px; }
     .icon-circle-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: #334155; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .icon-circle-btn.active { background: #2563eb; }
-    .group-assign-strip { padding: 10px 14px; background: #0f172a; border-bottom: 1px solid #334155; }
-    .group-assign-strip label { color: #cbd5e1; font-size: 12px; margin-bottom: 4px; }
-    .group-assign-strip select { margin-bottom: 0; padding: 8px 10px; font-size: 13px; }
-    .assign-feedback { margin-top: 8px; padding: 9px 11px; border-radius: 8px; background: #14532d; color: #dcfce7; font-size: 13px; font-weight: 800; display: none; }
-    .multi-alert-box { margin-top: 8px; padding: 9px 10px; border-radius: 8px; background: #7c2d12; color: #ffedd5; border: 1px solid #fb923c; font-size: 12px; line-height: 1.4; display: none; }
-    .dup-alert-box { margin-top: 8px; padding: 9px 10px; border-radius: 8px; background: #7f1d1d; color: #fee2e2; border: 1px solid #f87171; font-size: 12px; line-height: 1.4; display: none; }
+
+    /* IMPROVED TARGET GROUP SELECTOR UI */
+    .group-assign-strip { padding: 12px 14px; background: linear-gradient(180deg, #0f172a 0%, #162033 100%); border-bottom: 1px solid #334155; }
+    .target-grp-card { background: #1e293b; border: 1px solid #3b82f6; border-radius: 10px; padding: 10px; box-shadow: 0 4px 12px rgba(15,23,42,0.35); }
+    .target-grp-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .target-grp-label { color: #93c5fd; font-size: 11.5px; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase; margin-bottom: 0; }
+    .target-grp-pill { background: #1d4ed8; color: #eff6ff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+    .target-grp-select {
+      width: 100%; margin-bottom: 0; padding: 10px 12px; font-size: 14px; font-weight: 700;
+      border-radius: 8px; border: 1.5px solid #60a5fa; background: #0f172a; color: #f8fafc;
+    }
+    .target-grp-select:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,0.22); }
+
+    .assign-feedback { margin-top: 9px; padding: 9px 11px; border-radius: 8px; background: #14532d; color: #dcfce7; font-size: 13px; font-weight: 800; display: none; }
+    .multi-alert-box { margin-top: 9px; padding: 10px 11px; border-radius: 8px; background: #7c2d12; color: #ffedd5; border: 1px solid #fb923c; font-size: 12px; line-height: 1.45; display: none; }
+    .multi-ack-btn { margin-top: 8px; background: #f97316; color: #fff; border: none; border-radius: 7px; padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-block; }
+    .dup-alert-box { margin-top: 9px; padding: 9px 11px; border-radius: 8px; background: #7f1d1d; color: #fee2e2; border: 1px solid #f87171; font-size: 12px; line-height: 1.45; display: none; }
 
     .cam-area { position: relative; width: 100%; aspect-ratio: 4/3; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    #scanVideo { width: 100%; height: 100%; object-fit: cover; }
+    #scanVideo, #quickScanVideo { width: 100%; height: 100%; object-fit: cover; }
     .scan-frame { position: absolute; width: 72%; height: 56%; border: 2px solid #38bdf8; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.45); pointer-events: none; }
     .scan-line { position: absolute; left: 6%; right: 6%; top: 50%; height: 2px; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
     .perm-alert { display: none; padding: 16px; text-align: center; font-size: 13px; line-height: 1.45; color: #fef3c7; }
@@ -162,28 +173,41 @@
     .search-hit-item:hover { border-color: #38bdf8; }
     .scan-foot { padding: 10px 14px; font-size: 12px; color: #94a3b8; text-align: center; background: #0f172a; }
 
-    /* CUSTOM UI CONFIRM MODAL */
-    .confirm-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 340; display: none; align-items: center; justify-content: center; padding: 18px; }
-    .confirm-card { width: 100%; max-width: 380px; background: #fff; color: #0f172a; border-radius: 14px; padding: 18px; box-shadow: 0 14px 30px rgba(0,0,0,0.35); border-top: 5px solid #dc2626; }
+    /* CUSTOM UI CONFIRM MODALS */
+    .confirm-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.78); z-index: 360; display: none; align-items: center; justify-content: center; padding: 18px; }
+    .confirm-card { width: 100%; max-width: 390px; background: #fff; color: #0f172a; border-radius: 14px; padding: 18px; box-shadow: 0 14px 30px rgba(0,0,0,0.38); border-top: 5px solid #dc2626; }
+    .confirm-card.multi-card { border-top-color: #ea580c; }
     .confirm-title { font-size: 16px; font-weight: 800; margin: 0 0 8px 0; color: #0f172a; }
-    .confirm-desc { font-size: 13.5px; color: #475569; line-height: 1.5; margin: 0 0 16px 0; }
+    .confirm-desc { font-size: 13.5px; color: #334155; line-height: 1.5; margin: 0 0 16px 0; }
     .confirm-actions { display: flex; gap: 10px; justify-content: flex-end; }
     .btn-cancel-ui { background: #e2e8f0; color: #1e293b; border: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .btn-danger-ui { background: #dc2626; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-continue-ui { background: #ea580c; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 800; cursor: pointer; }
   </style>
 </head>
 <body>
 
 <div id="toast" class="toast"></div>
 
-<!-- MODAL KONFIRMASI HAPUS GRUP (UI BAGUS) -->
-<div class="confirm-modal" id="confirmDeleteGroupModal">
+<!-- MODAL KONFIRMASI HAPUS (GRUP / TRIP) -->
+<div class="confirm-modal" id="confirmDeleteModal">
   <div class="confirm-card">
-    <h3 class="confirm-title">⚠️ Hapus Grup Ini?</h3>
-    <p class="confirm-desc" id="confirmDeleteGroupDesc">Tindakan ini akan menghapus grup terpilih.</p>
+    <h3 class="confirm-title" id="confirmDeleteTitle">⚠️ Konfirmasi Hapus</h3>
+    <p class="confirm-desc" id="confirmDeleteDesc">Apakah Anda yakin ingin menghapus data ini?</p>
     <div class="confirm-actions">
-      <button type="button" class="btn-cancel-ui" onclick="closeDeleteGroupModal()">Batal</button>
-      <button type="button" class="btn-danger-ui" id="confirmDeleteGroupBtn">Ya, Hapus Grup</button>
+      <button type="button" class="btn-cancel-ui" onclick="closeDeleteModal()">Batal</button>
+      <button type="button" class="btn-danger-ui" id="confirmDeleteBtn">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PERSETUJUAN MULTI PAKET ("LANJUTKAN") -->
+<div class="confirm-modal" id="multiConfirmModal">
+  <div class="confirm-card multi-card">
+    <h3 class="confirm-title">📦 Notif Multi Paket</h3>
+    <p class="confirm-desc" id="multiConfirmDesc"></p>
+    <div class="confirm-actions">
+      <button type="button" class="btn-continue-ui" onclick="closeMultiConfirmModal()">Lanjutkan</button>
     </div>
   </div>
 </div>
@@ -274,8 +298,13 @@
       </div>
 
       <div class="group-assign-strip">
-        <label for="targetGroupSelect">Pilih Grup Tujuan:</label>
-        <select id="targetGroupSelect" onchange="handleTargetGroupChange()"></select>
+        <div class="target-grp-card">
+          <div class="target-grp-top">
+            <label for="targetGroupSelect" class="target-grp-label">🎯 Grup Tujuan</label>
+            <span class="target-grp-pill" id="targetGroupPill">0 item</span>
+          </div>
+          <select id="targetGroupSelect" class="target-grp-select" onchange="handleTargetGroupChange()"></select>
+        </div>
         <div class="assign-feedback" id="assignFeedback"></div>
         <div class="dup-alert-box" id="dupAlertBox"></div>
         <div class="multi-alert-box" id="multiAlertBox"></div>
@@ -318,10 +347,10 @@
       </div>
 
       <div class="group-assign-strip">
-        <label for="quickSearchInput">Resi / Nama / Alamat / 4 Digit WA (jika resi lecek/sobek):</label>
+        <label for="quickSearchInput" style="color:#cbd5e1;font-size:12px;margin-bottom:6px;">Resi / Nama / Alamat / 4 Digit WA (jika resi lecek/sobek):</label>
         <div class="manual-row">
-          <input type="text" id="quickSearchInput" class="manual-input" placeholder="Ketik resi, nama, alamat, atau 4 digit WA..." oninput="runQuickTextSearch()" onkeydown="if(event.key==='Enter')jumpToFirstQuickHit()">
-          <button type="button" class="manual-submit" style="background:#2563eb" onclick="runQuickTextSearch()">Cari</button>
+          <input type="text" id="quickSearchInput" class="manual-input" placeholder="Ketik resi, nama, alamat, atau 4 digit WA..." oninput="runQuickTextSearch(true)" onkeydown="if(event.key==='Enter')applyQuickSearchToList(false)">
+          <button type="button" class="manual-submit" style="background:#2563eb" onclick="applyQuickSearchToList(false)">Cari</button>
         </div>
         <div class="dup-alert-box" id="quickDupAlert"></div>
         <div class="multi-alert-box" id="quickMultiAlert"></div>
@@ -384,12 +413,13 @@ var lockedIds = new Set();
 var transferIds = new Set();
 var currentTab = 'all';
 var sessionAddedToGroupCount = 0;
+var groupScanSeqCounter = 0;
 var lastScannedCode = '';
 var lastScannedTime = 0;
 var lastQuickScannedCode = '';
 var lastQuickScannedTime = 0;
-var pendingDeleteGroupId = null;
-var highlightedPkgId = null;
+var highlightedPkgIds = new Set();
+var forcedMultiIds = new Set();
 var audioCtx = null;
 
 function playLoudGroupTone() {
@@ -536,7 +566,10 @@ function analyzePackagesRelations(pkgs) {
   var byName = {};
   var byAddr = {};
 
-  pkgs.forEach(function(p) {
+  pkgs.forEach(function(p, idx) {
+    if (typeof p._origIndex !== 'number') p._origIndex = idx;
+    if (typeof p._groupOrder !== 'number') p._groupOrder = 0;
+
     var info = extractNameAndAddress(p.text, p.resi);
     p._rawName = info.rawName;
     p._rawAddr = info.rawAddr;
@@ -610,7 +643,9 @@ function parsePackagesFromRaw(rawText) {
       text: parsed.cleanText,
       isCod: isCod && codAmount > 0,
       codAmount: codAmount,
-      groupId: DEFAULT_GROUP_ID
+      groupId: DEFAULT_GROUP_ID,
+      _origIndex: index,
+      _groupOrder: 0
     };
   });
 }
@@ -652,7 +687,7 @@ function renderSavedTripsList() {
         '</div>' +
         '<div class="trip-actions">' +
           '<button type="button" class="btn-open-trip" onclick="openTripById(\'' + tr.id + '\')">Buka</button>' +
-          '<button type="button" class="btn-del-trip" onclick="deleteTripById(\'' + tr.id + '\')">Hapus</button>' +
+          '<button type="button" class="btn-del-trip" onclick="confirmDeleteTrip(\'' + tr.id + '\')">Hapus</button>' +
         '</div>' +
       '</div>'
     );
@@ -714,6 +749,26 @@ function saveAndOpenTrip() {
   openTripById(newTrip.id);
 }
 
+function closeDeleteModal() {
+  document.getElementById('confirmDeleteModal').style.display = 'none';
+  document.getElementById('confirmDeleteBtn').onclick = null;
+}
+
+function confirmDeleteTrip(id) {
+  var tr = trips.find(function(t) { return t.id === id; });
+  if (!tr) return;
+  var pkgCount = Array.isArray(tr.packages) ? tr.packages.length : 0;
+
+  document.getElementById('confirmDeleteTitle').textContent = '⚠️ Hapus Trip Tersimpan?';
+  document.getElementById('confirmDeleteDesc').innerHTML =
+    'Hapus trip <strong>"' + esc(tr.title) + '"</strong> (' + pkgCount + ' paket)?<br>Data trip dan progres centang/grup pada trip ini akan terhapus.';
+  document.getElementById('confirmDeleteBtn').onclick = function() {
+    closeDeleteModal();
+    deleteTripById(id);
+  };
+  document.getElementById('confirmDeleteModal').style.display = 'flex';
+}
+
 function deleteTripById(id) {
   trips = trips.filter(function(t) { return t.id !== id; });
   persistTrips();
@@ -744,10 +799,12 @@ function ensureDefaultGroupAndPkgAssignments() {
   }
 
   var validIds = new Set(GROUPS.map(function(g) { return g.id; }));
-  PACKAGES.forEach(function(p) {
+  PACKAGES.forEach(function(p, idx) {
     if (!p.groupId || !validIds.has(p.groupId)) {
       p.groupId = DEFAULT_GROUP_ID;
     }
+    if (typeof p._origIndex !== 'number') p._origIndex = idx;
+    if (typeof p._groupOrder !== 'number') p._groupOrder = 0;
   });
 
   if (typeof GROUP_OPEN_STATE[DEFAULT_GROUP_ID] !== 'boolean') {
@@ -762,8 +819,13 @@ function saveTripGroupData() {
       localStorage.setItem(GRP_DATA_KEY, JSON.stringify({
         groups: GROUPS,
         openState: GROUP_OPEN_STATE,
-        pkgGroups: PACKAGES.reduce(function(acc, p) {
-          acc[p.id] = p.groupId;
+        groupScanSeqCounter: groupScanSeqCounter,
+        pkgMeta: PACKAGES.reduce(function(acc, p) {
+          acc[p.id] = {
+            groupId: p.groupId,
+            groupOrder: p._groupOrder || 0,
+            origIndex: typeof p._origIndex === 'number' ? p._origIndex : 0
+          };
           return acc;
         }, {})
       }));
@@ -781,8 +843,12 @@ function openTripById(id) {
   if (!tr) return;
 
   activeTripId = tr.id;
-  PACKAGES = Array.isArray(tr.packages) ? tr.packages.map(function(p) {
-    return Object.assign({}, p, { groupId: p.groupId || DEFAULT_GROUP_ID });
+  PACKAGES = Array.isArray(tr.packages) ? tr.packages.map(function(p, idx) {
+    return Object.assign({}, p, {
+      groupId: p.groupId || DEFAULT_GROUP_ID,
+      _origIndex: typeof p._origIndex === 'number' ? p._origIndex : idx,
+      _groupOrder: typeof p._groupOrder === 'number' ? p._groupOrder : 0
+    });
   }) : [];
   ADMIN_WA = tr.adminWa || '';
   TITLE_TEXT = tr.title || 'Data Paket Lapangan';
@@ -791,7 +857,9 @@ function openTripById(id) {
   GRP_DATA_KEY = 'kurir_groups_' + tr.id;
   TF_KEY = 'kurir_transfer_' + tr.id;
   currentTab = 'all';
-  highlightedPkgId = null;
+  groupScanSeqCounter = 0;
+  highlightedPkgIds.clear();
+  forcedMultiIds.clear();
 
   GROUPS = [{ id: DEFAULT_GROUP_ID, name: DEFAULT_GROUP_NAME, isDefault: true }];
   GROUP_OPEN_STATE = {};
@@ -805,12 +873,24 @@ function openTripById(id) {
     lockedIds = new Set(JSON.parse(localStorage.getItem(LCK_KEY) || '[]'));
     transferIds = new Set(JSON.parse(localStorage.getItem(TF_KEY) || '[]'));
     var savedGrpRaw = JSON.parse(localStorage.getItem(GRP_DATA_KEY) || 'null');
-    if (savedGrpRaw && Array.isArray(savedGrpRaw.groups)) {
-      GROUPS = savedGrpRaw.groups;
+    if (savedGrpRaw) {
+      if (Array.isArray(savedGrpRaw.groups)) GROUPS = savedGrpRaw.groups;
       if (savedGrpRaw.openState && typeof savedGrpRaw.openState === 'object') {
         GROUP_OPEN_STATE = savedGrpRaw.openState;
       }
-      if (savedGrpRaw.pkgGroups && typeof savedGrpRaw.pkgGroups === 'object') {
+      if (typeof savedGrpRaw.groupScanSeqCounter === 'number') {
+        groupScanSeqCounter = savedGrpRaw.groupScanSeqCounter;
+      }
+      if (savedGrpRaw.pkgMeta && typeof savedGrpRaw.pkgMeta === 'object') {
+        PACKAGES.forEach(function(p) {
+          var meta = savedGrpRaw.pkgMeta[p.id];
+          if (meta) {
+            if (meta.groupId) p.groupId = meta.groupId;
+            if (typeof meta.groupOrder === 'number') p._groupOrder = meta.groupOrder;
+            if (typeof meta.origIndex === 'number') p._origIndex = meta.origIndex;
+          }
+        });
+      } else if (savedGrpRaw.pkgGroups && typeof savedGrpRaw.pkgGroups === 'object') {
         PACKAGES.forEach(function(p) {
           if (savedGrpRaw.pkgGroups[p.id]) p.groupId = savedGrpRaw.pkgGroups[p.id];
         });
@@ -878,27 +958,20 @@ function deleteGroup(groupId, ev) {
   var grpName = grpObj ? grpObj.name : 'Grup';
   var itemCount = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === groupId; }).length;
 
-  pendingDeleteGroupId = groupId;
-  document.getElementById('confirmDeleteGroupDesc').innerHTML =
+  document.getElementById('confirmDeleteTitle').textContent = '⚠️ Hapus Grup Ini?';
+  document.getElementById('confirmDeleteDesc').innerHTML =
     'Hapus grup <strong>"' + esc(grpName) + '"</strong>?<br>' +
     (itemCount > 0
       ? ('Sebanyak <strong>' + itemCount + ' item</strong> di dalamnya akan dikembalikan ke <strong>Grup Default</strong>.')
       : 'Grup ini belum memiliki item.');
-
-  var confirmBtn = document.getElementById('confirmDeleteGroupBtn');
-  confirmBtn.onclick = function() {
-    executeDeleteGroup(pendingDeleteGroupId);
+  document.getElementById('confirmDeleteBtn').onclick = function() {
+    closeDeleteModal();
+    executeDeleteGroup(groupId);
   };
-  document.getElementById('confirmDeleteGroupModal').style.display = 'flex';
-}
-
-function closeDeleteGroupModal() {
-  pendingDeleteGroupId = null;
-  document.getElementById('confirmDeleteGroupModal').style.display = 'none';
+  document.getElementById('confirmDeleteModal').style.display = 'flex';
 }
 
 function executeDeleteGroup(groupId) {
-  closeDeleteGroupModal();
   if (!groupId || groupId === DEFAULT_GROUP_ID) return;
   var grpObj = GROUPS.find(function(g) { return g.id === groupId; });
   var grpName = grpObj ? grpObj.name : 'Grup';
@@ -907,6 +980,7 @@ function executeDeleteGroup(groupId) {
   PACKAGES.forEach(function(p) {
     if (p.groupId === groupId) {
       p.groupId = DEFAULT_GROUP_ID;
+      p._groupOrder = 0;
       movedCount++;
     }
   });
@@ -930,6 +1004,23 @@ function toggleGroupAccordion(groupId) {
   ren();
 }
 
+function assignItemOrderIntoGroup(pkg, targetGrpId) {
+  groupScanSeqCounter += 1;
+  pkg.groupId = targetGrpId;
+  pkg._groupOrder = groupScanSeqCounter;
+}
+
+function sortPackagesForGroup(list, grpId) {
+  return list.slice().sort(function(a, b) {
+    if (grpId !== DEFAULT_GROUP_ID) {
+      var ao = a._groupOrder || 0;
+      var bo = b._groupOrder || 0;
+      if (ao !== bo) return bo - ao;
+    }
+    return (a._origIndex || 0) - (b._origIndex || 0);
+  });
+}
+
 function movePackageToGroup(pkgId, targetGroupId, ev) {
   if (ev) ev.stopPropagation();
   var pkg = PACKAGES.find(function(p) { return p.id === pkgId; });
@@ -937,7 +1028,7 @@ function movePackageToGroup(pkgId, targetGroupId, ev) {
   if ((pkg.groupId || DEFAULT_GROUP_ID) === targetGroupId) return;
   var validGrp = GROUPS.find(function(g) { return g.id === targetGroupId; });
   var finalGrpId = validGrp ? validGrp.id : DEFAULT_GROUP_ID;
-  pkg.groupId = finalGrpId;
+  assignItemOrderIntoGroup(pkg, finalGrpId);
   GROUP_OPEN_STATE[finalGrpId] = true;
   saveTripGroupData();
   ren();
@@ -1091,6 +1182,7 @@ function clearSearch() {
   var i = document.getElementById('searchInput');
   i.value = '';
   document.getElementById('clearBtn').style.display = 'none';
+  highlightedPkgIds.clear();
   i.focus();
   ren();
 }
@@ -1099,16 +1191,17 @@ function ren() {
   ensureDefaultGroupAndPkgAssignments();
   analyzePackagesRelations(PACKAGES);
   var q = document.getElementById('searchInput').value.trim().toLowerCase();
+  var qCompact = q.replace(/\s+/g, '');
   var c = document.getElementById('packageList');
 
   var filteredPkgs = PACKAGES.filter(function(p) {
     var ch = checkedIds.has(p.id);
     if (currentTab === 'checked' && !ch) return false;
     if (currentTab === 'unchecked' && ch) return false;
+    if (highlightedPkgIds.has(p.id)) return true;
     if (!q) return true;
     var normHay = (p.text + ' ' + p.resi).toLowerCase();
-    var normQ = q.replace(/\s+/g, '');
-    return normHay.indexOf(q) !== -1 || normHay.replace(/\s+/g, '').indexOf(normQ) !== -1;
+    return normHay.indexOf(q) !== -1 || normHay.replace(/\s+/g, '').indexOf(qCompact) !== -1;
   });
 
   document.getElementById('matchCount').textContent = filteredPkgs.length + ' Tampil';
@@ -1118,11 +1211,13 @@ function ren() {
     return;
   }
 
-  var hasActiveFilter = Boolean(q) || currentTab !== 'all';
+  var hasActiveFilter = Boolean(q) || currentTab !== 'all' || highlightedPkgIds.size > 0;
 
   c.innerHTML = GROUPS.map(function(grp) {
-    var totalInGrp = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === grp.id; }).length;
-    var shownInGrp = filteredPkgs.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === grp.id; });
+    var grpPkgsAll = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === grp.id; });
+    var totalInGrp = grpPkgsAll.length;
+    var shownInGrpRaw = filteredPkgs.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === grp.id; });
+    var shownInGrp = sortPackagesForGroup(shownInGrpRaw, grp.id);
     var isOpen = hasActiveFilter ? (shownInGrp.length > 0) : Boolean(GROUP_OPEN_STATE[grp.id]);
 
     var delBtnHtml = grp.isDefault
@@ -1135,8 +1230,8 @@ function ren() {
           var lk = lockedIds.has(p.id);
           var isTf = p.isCod && transferIds.has(p.id);
           var isDup = Array.isArray(p._dupPeers) && p._dupPeers.length > 0;
-          var isMulti = Array.isArray(p._multiPeers) && p._multiPeers.length > 0;
-          var isHi = highlightedPkgId === p.id;
+          var isMulti = (Array.isArray(p._multiPeers) && p._multiPeers.length > 0) || forcedMultiIds.has(p.id);
+          var isHi = highlightedPkgIds.has(p.id);
 
           var bg = p.isCod
             ? '<span class="tag tag-cod">COD • ' + fmt(p.codAmount) + ' IDR</span>'
@@ -1291,9 +1386,28 @@ function stopQuickCamera() {
 function closeAllModals() {
   document.getElementById('scanModal').style.display = 'none';
   document.getElementById('quickSearchModal').style.display = 'none';
-  closeDeleteGroupModal();
+  closeDeleteModal();
+  closeMultiConfirmModal();
   stopAssignCamera();
   stopQuickCamera();
+}
+
+function closeMultiConfirmModal() {
+  document.getElementById('multiConfirmModal').style.display = 'none';
+}
+
+function openMultiConfirmModal(count, peers) {
+  var resiList = peers.slice(0, 8).map(function(pr) {
+    return (pr.resi || 'RESI?') + (pr._rawName ? (' — ' + pr._rawName) : '');
+  }).join('<br>');
+  var extraNote = peers.length > 8 ? ('<br>...dan ' + (peers.length - 8) + ' paket lainnya.') : '';
+
+  document.getElementById('multiConfirmDesc').innerHTML =
+    'Ada <strong>' + count + ' paket lain dengan resi yang berbeda</strong> (nama atau alamat sama). Pastikan tidak ada paket yang tertinggal saat pengantaran:<br><br>' +
+    '<div style="background:#fff7ed;border:1px solid #fdba74;padding:8px 10px;border-radius:8px;font-size:12.5px;color:#7c2d12;">' +
+      resiList + extraNote +
+    '</div>';
+  document.getElementById('multiConfirmModal').style.display = 'flex';
 }
 
 function buildRelationAlertsHtml(pkg) {
@@ -1308,15 +1422,24 @@ function buildRelationAlertsHtml(pkg) {
   }
 
   if (pkg && Array.isArray(pkg._multiPeers) && pkg._multiPeers.length > 0) {
+    var cnt = pkg._multiPeers.length;
     var peerDetails = pkg._multiPeers.map(function(pr) {
-      return (pr.resi || 'RESI?') + ' (' + (pr._rawName || '-') + ')';
+      return pr.resi || 'RESI?';
     }).join(', ');
     multiHtml =
-      '📦 <strong>NOTIF MULTI PAKET!</strong> Ada paket lain dengan nama atau alamat sama (resi berbeda) — pastikan tidak ada yang tertinggal.<br>' +
-      'Paket terkait: <strong>' + esc(peerDetails) + '</strong>';
+      '📦 <strong>Ada ' + cnt + ' paket lain dengan resi yang berbeda</strong> (nama/alamat sama).<br>' +
+      'Resi lain: <strong>' + esc(peerDetails) + '</strong><br>' +
+      '<button type="button" class="multi-ack-btn" onclick="openMultiConfirmModalFromPkg(\'' + pkg.id + '\')">Lanjutkan</button>';
   }
 
   return { dupHtml: dupHtml, multiHtml: multiHtml };
+}
+
+function openMultiConfirmModalFromPkg(pkgId) {
+  analyzePackagesRelations(PACKAGES);
+  var pkg = PACKAGES.find(function(p) { return p.id === pkgId; });
+  if (!pkg || !pkg._multiPeers || !pkg._multiPeers.length) return;
+  openMultiConfirmModal(pkg._multiPeers.length, pkg._multiPeers);
 }
 
 /* ASSIGN TO GROUP MODAL (SCAN / MANUAL KHUSUS MASUK GRUP) */
@@ -1333,9 +1456,18 @@ function populateGroupDropdown() {
   } else {
     sel.value = DEFAULT_GROUP_ID;
   }
+  updateTargetGroupPill();
+}
+
+function updateTargetGroupPill() {
+  var gId = document.getElementById('targetGroupSelect').value || DEFAULT_GROUP_ID;
+  var cnt = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === gId; }).length;
+  var pill = document.getElementById('targetGroupPill');
+  if (pill) pill.textContent = cnt + ' item';
 }
 
 function handleTargetGroupChange() {
+  updateTargetGroupPill();
   var gId = document.getElementById('targetGroupSelect').value;
   var grp = GROUPS.find(function(g) { return g.id === gId; });
   var cnt = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === gId; }).length;
@@ -1459,14 +1591,9 @@ function processResiIntoSelectedGroup(rawCode, source) {
 
   var addedNow = 0;
   matched.forEach(function(pkg) {
-    if ((pkg.groupId || DEFAULT_GROUP_ID) !== targetGrpId) {
-      pkg.groupId = targetGrpId;
-      addedNow++;
-      sessionAddedToGroupCount++;
-    } else if (source === 'manual' && matched.length === 1) {
-      sessionAddedToGroupCount++;
-      addedNow = 1;
-    }
+    assignItemOrderIntoGroup(pkg, targetGrpId);
+    addedNow++;
+    sessionAddedToGroupCount++;
   });
 
   GROUP_OPEN_STATE[targetGrpId] = true;
@@ -1475,12 +1602,12 @@ function processResiIntoSelectedGroup(rawCode, source) {
   ren();
   populateGroupDropdown();
   document.getElementById('targetGroupSelect').value = targetGrpId;
+  updateTargetGroupPill();
 
-  var displayAdded = addedNow || matched.length;
   var totalInTarget = PACKAGES.filter(function(p) { return (p.groupId || DEFAULT_GROUP_ID) === targetGrpId; }).length;
   fb.style.background = '#14532d';
   fb.style.color = '#dcfce7';
-  fb.textContent = '+' + displayAdded + ' item masuk ke "' + grpName + '" • Sesi ini: ' + sessionAddedToGroupCount + ' item • Total grup: ' + totalInTarget + ' item';
+  fb.textContent = '+' + addedNow + ' item masuk ke "' + grpName + '" • Sesi ini: ' + sessionAddedToGroupCount + ' item • Total grup: ' + totalInTarget + ' item';
 
   playLoudGroupTone();
 
@@ -1496,17 +1623,12 @@ function processResiIntoSelectedGroup(rawCode, source) {
   if (rel.multiHtml) {
     multiBox.style.display = 'block';
     multiBox.innerHTML = rel.multiHtml;
+    openMultiConfirmModal(matched[0]._multiPeers.length, matched[0]._multiPeers);
+    showToast('📦 +' + addedNow + ' item ke ' + grpName + ' • Ada ' + matched[0]._multiPeers.length + ' paket lain (resi beda)!');
   } else {
     multiBox.style.display = 'none';
     multiBox.innerHTML = '';
-  }
-
-  if (rel.dupHtml) {
-    showToast('🚫 +' + displayAdded + ' item ke ' + grpName + ' • DUPLIKAT RESI!');
-  } else if (rel.multiHtml) {
-    showToast('📦 +' + displayAdded + ' item ke ' + grpName + ' • MULTI PAKET!');
-  } else {
-    showToast('+' + displayAdded + ' item ke ' + grpName + ' • Sesi: ' + sessionAddedToGroupCount + ' item');
+    showToast('+' + addedNow + ' item ke ' + grpName + ' • Sesi: ' + sessionAddedToGroupCount + ' item');
   }
 }
 
@@ -1614,7 +1736,7 @@ function startQuickCamera() {
       var video = document.getElementById('quickScanVideo');
       video.srcObject = stream;
       video.play();
-      status.textContent = 'Scan QR / Barcode 1D atau ketik resi, nama, alamat, atau 4 digit WA';
+      status.textContent = 'Scan QR / Barcode 1D atau ketik resi, nama, alamat, atau 4 digit nomor WA';
       var det = getBarcodeDetector();
       if (det) {
         quickTimer = setInterval(function() {
@@ -1653,37 +1775,61 @@ function handleQuickScannedCode(rawCode) {
 
   var inp = document.getElementById('quickSearchInput');
   inp.value = norm;
-  var hits = runQuickTextSearch(true);
-  if (hits.length > 0) {
-    jumpToPackageCard(hits[0].id, true);
-  } else {
-    showToast('Resi tidak ditemukan: ' + norm);
-  }
+  runQuickTextSearch(true);
+  applyQuickSearchToList(true);
+}
+
+function collectMatchedAndPeers(rawQ) {
+  analyzePackagesRelations(PACKAGES);
+  var q = String(rawQ || '').trim().toLowerCase();
+  var qCompact = q.replace(/\s+/g, '');
+  if (!q) return { matched: [], combined: [], primaryPkg: null };
+
+  var matched = PACKAGES.filter(function(p) {
+    var hay = (p.text + ' ' + p.resi).toLowerCase();
+    return hay.indexOf(q) !== -1 || hay.replace(/\s+/g, '').indexOf(qCompact) !== -1;
+  });
+
+  var combined = matched.slice();
+  matched.forEach(function(mPkg) {
+    if (Array.isArray(mPkg._multiPeers)) {
+      mPkg._multiPeers.forEach(function(pr) {
+        if (!combined.some(function(x) { return x.id === pr.id; })) {
+          combined.push(pr);
+        }
+      });
+    }
+    if (Array.isArray(mPkg._dupPeers)) {
+      mPkg._dupPeers.forEach(function(dp) {
+        if (!combined.some(function(x) { return x.id === dp.id; })) {
+          combined.push(dp);
+        }
+      });
+    }
+  });
+
+  return {
+    matched: matched,
+    combined: combined,
+    primaryPkg: matched[0] || null
+  };
 }
 
 function runQuickTextSearch(silent) {
-  analyzePackagesRelations(PACKAGES);
   var rawQ = document.getElementById('quickSearchInput').value.trim();
-  var q = rawQ.toLowerCase();
-  var qCompact = q.replace(/\s+/g, '');
   var resBox = document.getElementById('quickSearchResults');
   var dupBox = document.getElementById('quickDupAlert');
   var multiBox = document.getElementById('quickMultiAlert');
 
-  if (!q) {
+  if (!rawQ) {
     resBox.innerHTML = '';
     dupBox.style.display = 'none';
     multiBox.style.display = 'none';
     return [];
   }
 
-  var hits = PACKAGES.filter(function(p) {
-    var hay = (p.text + ' ' + p.resi).toLowerCase();
-    var hayCompact = hay.replace(/\s+/g, '');
-    return hay.indexOf(q) !== -1 || hayCompact.indexOf(qCompact) !== -1;
-  });
-
-  if (!hits.length) {
+  var info = collectMatchedAndPeers(rawQ);
+  if (!info.combined.length) {
     dupBox.style.display = 'none';
     multiBox.style.display = 'none';
     resBox.innerHTML = '<div class="search-hit-item">Tidak ada item cocok untuk "' + esc(rawQ) + '".</div>';
@@ -1691,7 +1837,7 @@ function runQuickTextSearch(silent) {
     return [];
   }
 
-  var firstRel = buildRelationAlertsHtml(hits[0]);
+  var firstRel = buildRelationAlertsHtml(info.primaryPkg);
   if (firstRel.dupHtml) {
     dupBox.style.display = 'block';
     dupBox.innerHTML = firstRel.dupHtml;
@@ -1705,7 +1851,7 @@ function runQuickTextSearch(silent) {
     multiBox.style.display = 'none';
   }
 
-  resBox.innerHTML = hits.map(function(p) {
+  resBox.innerHTML = info.combined.map(function(p) {
     var grpObj = GROUPS.find(function(g) { return g.id === (p.groupId || DEFAULT_GROUP_ID); });
     var grpLabel = grpObj ? grpObj.name : DEFAULT_GROUP_NAME;
     var statusLabel = checkedIds.has(p.id) ? 'TERKIRIM' : 'BELUM';
@@ -1713,69 +1859,49 @@ function runQuickTextSearch(silent) {
       ? ' • [DUPLIKAT RESI]'
       : ((p._multiPeers && p._multiPeers.length) ? ' • [MULTI PAKET]' : '');
     return (
-      '<div class="search-hit-item" onclick="jumpToPackageCard(\'' + p.id + '\', true)">' +
+      '<div class="search-hit-item" onclick="applyQuickSearchToList(true, \'' + p.id + '\')">' +
         '<strong>' + esc(p.resi) + '</strong> • ' + esc(p._rawName || 'Tanpa Nama') + badgeNote + '<br>' +
         '<span style="color:#94a3b8;">Grup: ' + esc(grpLabel) + ' • Status: ' + statusLabel + '</span>' +
       '</div>'
     );
   }).join('');
 
-  return hits;
+  return info.combined;
 }
 
-function jumpToFirstQuickHit() {
-  var hits = runQuickTextSearch(false);
-  if (hits.length > 0) {
-    jumpToPackageCard(hits[0].id, true);
+function applyQuickSearchToList(closeModal, focusId) {
+  var rawQ = document.getElementById('quickSearchInput').value.trim();
+  var info = collectMatchedAndPeers(rawQ);
+  if (!info.combined.length) {
+    showToast('Item tidak ditemukan');
+    return;
   }
-}
 
-function jumpToPackageCard(pkgId, closeModal) {
-  var pkg = PACKAGES.find(function(p) { return p.id === pkgId; });
-  if (!pkg) return;
+  highlightedPkgIds.clear();
+  forcedMultiIds.clear();
 
-  var grpId = pkg.groupId || DEFAULT_GROUP_ID;
-  GROUP_OPEN_STATE[grpId] = true;
-  highlightedPkgId = pkg.id;
+  var hasMulti = false;
+  var multiPeerList = [];
+
+  info.combined.forEach(function(p) {
+    highlightedPkgIds.add(p.id);
+    GROUP_OPEN_STATE[p.groupId || DEFAULT_GROUP_ID] = true;
+    if (Array.isArray(p._multiPeers) && p._multiPeers.length > 0) {
+      hasMulti = true;
+      forcedMultiIds.add(p.id);
+      p._multiPeers.forEach(function(pr) {
+        forcedMultiIds.add(pr.id);
+        if (!multiPeerList.some(function(x) { return x.id === pr.id; })) {
+          multiPeerList.push(pr);
+        }
+      });
+    }
+  });
+
   saveTripGroupData();
-
   if (closeModal) {
     closeQuickSearchModal();
   }
-
   ren();
 
-  setTimeout(function() {
-    var el = document.getElementById('card_' + pkg.id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }, 80);
-
-  if (pkg._dupPeers && pkg._dupPeers.length > 0) {
-    showToast('🚫 Duplikat persis terdeteksi: ' + pkg.resi);
-  } else if (pkg._multiPeers && pkg._multiPeers.length > 0) {
-    showToast('📦 Multi paket terdeteksi (' + (pkg._rawName || pkg.resi) + ') — cek paket terkait');
-  } else {
-    showToast('Ditemukan: ' + pkg.resi);
-  }
-}
-
-window.addEventListener('DOMContentLoaded', function() {
-  if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-    var eb = document.getElementById('envBanner');
-    eb.textContent = '⚠️ Halaman ini tidak sedang dibuka lewat HTTPS. Buka lewat link GitHub Pages (https://...) agar akses kamera live aktif.';
-    eb.style.display = 'block';
-  }
-
-  try {
-    var savedWa = localStorage.getItem(ADMIN_WA_KEY);
-    if (savedWa) document.getElementById('adminWa').value = savedWa;
-  } catch (e) {}
-
-  loadSavedTrips();
-  renderSavedTripsList();
-});
-</script>
-</body>
-</html>
+  var targetScrollId = focusId || (
