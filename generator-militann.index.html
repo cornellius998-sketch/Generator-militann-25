@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator Data Paket Kurir (v3 - Full HTML)</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; margin: 0; padding: 16px; }
+    .container { max-width: 720px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    h1 { font-size: 20px; margin: 0 0 6px 0; color: #0f172a; }
+    p.sub { font-size: 13px; color: #64748b; margin: 0 0 20px 0; }
+    label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; color: #334155; }
+    input[type="text"], textarea {
+      width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 14px; margin-bottom: 16px; transition: border 0.2s;
+    }
+    input:focus, textarea:focus { outline: none; border-color: #2563eb; }
+    textarea.raw-input { height: 220px; font-family: monospace; font-size: 13px; line-height: 1.45; }
+    textarea.out-code { height: 150px; font-family: monospace; font-size: 12px; background: #f8fafc; margin-top: 10px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 200px; }
+    .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      flex: 1; min-width: 180px; background: #2563eb; color: #fff; border: none; padding: 13px;
+      font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer;
+    }
+    button.btn-green { background: #16a34a; }
+    button.btn-gray { background: #475569; margin-top: 8px; width: 100%; }
+    .status { margin-top: 12px; font-size: 13px; font-weight: 600; color: #15803d; min-height: 18px; }
+    .out-box { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>📦 Generator File Kurir (v3 - HTTPS &amp; Offline Cache)</h1>
+  <p class="sub">Siap di-hosting HTTPS untuk akses kamera live + tetap jalan saat sinyal hilang (cache memori &amp; localStorage).</p>
+
+  <div class="row">
+    <div class="col">
+      <label for="adminWa">Nomor WA Admin (Format 628...)</label>
+      <input type="text" id="adminWa" placeholder="Contoh: 6287733952978" value="628">
+    </div>
+    <div class="col">
+      <label for="courierName">Nama Kurir / Trip / Angkatan</label>
+      <input type="text" id="courierName" placeholder="Contoh: Mas Aris 1">
+    </div>
+  </div>
+
+  <label for="rawData">Tempel Data Paket di Sini:</label>
+  <textarea id="rawData" class="raw-input" placeholder="Tempel data paket hasil OCR di sini..."></textarea>
+
+  <div class="btn-group">
+    <button type="button" class="btn-green" onclick="buildCourierCode(true)">📋 Buat &amp; Salin Kode Kurir</button>
+    <button type="button" onclick="buildCourierCode(false)">⬇️ Download File .html</button>
+  </div>
+
+  <div class="status" id="statusMsg"></div>
+
+  <div class="out-box" id="outBox">
+    <label for="outCode">Hasil Kode File Kurir (Upload ke HTTPS / GitHub Pages / Hosting atau simpan sebagai .html):</label>
+    <textarea id="outCode" class="out-code" readonly></textarea>
+    <button type="button" class="btn-gray" onclick="copyOutput()">Salin Ulang Hasil Kode</button>
+  </div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+  try {
+    var savedWa = localStorage.getItem('militan_admin_wa');
+    if (savedWa) document.getElementById('adminWa').value = savedWa;
+  } catch (e) {}
+});
+
+function normalizeSpxTextAndResi(block) {
+  var detectedResi = '';
+  var cleanedLines = block.split(/\r?\n/).map(function(line) {
+    var trimmed = line.trim();
+    var m = trimmed.match(/^(SPXID)[O0]([A-Z0-9]{6,})(?:\s+[A-Za-z0-9©®°•□■oO0g])?$/i);
+    if (m) {
+      var fixed = 'SPXID0' + m[2].toUpperCase();
+      if (!detectedResi) detectedResi = fixed;
+      return fixed;
+    }
+    var mGeneral = trimmed.match(/\b(SPX[A-Z0-9]{6,})\b(?:\s+[A-Za-z0-9©®°•□■oO0g])?$/i);
+    if (mGeneral) {
+      var fixedGen = mGeneral[1].toUpperCase().replace(/^SPXIDO/, 'SPXID0');
+      if (!detectedResi) detectedResi = fixedGen;
+      return trimmed.replace(mGeneral[0], fixedGen);
+    }
+    return line;
+  });
+
+  if (!detectedResi) {
+    for (var i = 0; i < cleanedLines.length; i++) {
+      var cLine = cleanedLines[i].trim().replace(/\s+[A-Za-z0-9]$/, '').trim();
+      if (/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9\-]{8,25}$/.test(cLine) && !/^Tel:/i.test(cLine)) {
+        detectedResi = cLine.toUpperCase();
+        break;
+      }
+    }
+  }
+
+  return {
+    resi: detectedResi || 'RESI-TIDAK-TERDETEKSI',
+    cleanText: cleanedLines.join('\n')
+  };
+}
+
+function buildCourierCode(shouldCopy) {
+  var statusEl = document.getElementById('statusMsg');
+  var adminWa = document.getElementById('adminWa').value.replace(/[^0-9]/g, '');
+  if (adminWa.startsWith('08')) adminWa = '62' + adminWa.slice(1);
+  if (adminWa.length > 4) {
+    try { localStorage.setItem('militan_admin_wa', adminWa); } catch (e) {}
+  }
+
+  var courierName = document.getElementById('courierName').value.trim() || 'Data Paket Lapangan';
+  var rawText = document.getElementById('rawData').value.trim();
+
+  if (!rawText) {
+    statusEl.style.color = '#dc2626';
+    statusEl.textContent = 'Data paket masih kosong. Silakan tempel data terlebih dahulu.';
+    return;
+  }
+
+  var blocks = [];
+  if (/Receiver Information/i.test(rawText)) {
+    blocks = rawText.split(/(?=Receiver Information)/i).map(function(b) { return b.trim(); }).filter(Boolean);
+  } else {
+    blocks = rawText.split(/\n\s*\n/).map(function(b) { return b.trim(); }).filter(Boolean);
+  }
+
+  var packages = blocks.map(function(block, index) {
+    var parsed = normalizeSpxTextAndResi(block);
+    var isCod = /\bCOD\b/i.test(parsed.cleanText) || /[\d.]+\s*IDR/i.test(parsed.cleanText);
+    var codAmount = 0;
+    var idrMatch = parsed.cleanText.match(/([\d.]+)\s*IDR/i);
+    if (idrMatch) {
+      codAmount = parseInt(idrMatch[1].replace(/\./g, ''), 10) || 0;
+    }
+    return {
+      id: 'pkg_' + (index + 1),
+      resi: parsed.resi,
+      text: parsed.cleanText,
+      isCod: isCod && codAmount > 0,
+      codAmount: codAmount
+    };
+  });
+
+  var safePackagesJson = JSON.stringify(packages).replace(/<\/script>/gi, '<\\/script>');
+  var safeTitle = courierName.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  var stamp = Date.now();
+  var checkedStorageKey = 'kurir_checked_' + stamp;
+  var lockedStorageKey = 'kurir_locked_' + stamp;
+
+  var htmlParts = [
+    '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">',
+    '<title>' + safeTitle + '</title><style>',
+    '*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}',
+    'body{background:#f1f5f9;color:#0f172a;margin:0;padding:0 0 135px 0}',
+    '.header{position:sticky;top:0;z-index:100;background:#0f172a;color:#fff;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.15)}',
+    '.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}',
+    '.header-title{font-size:15px;font-weight:700}',
+    '.badge-count{background:#334155;font-size:12px;padding:3px 8px;border-radius:99px}',
+    '.search-wrap{position:relative;display:flex;align-items:center}',
+    '#searchInput{width:100%;padding:11px 38px 11px 14px;border-radius:8px;border:none;font-size:15px;background:#fff;color:#0f172a}',
+    '#clearBtn{position:absolute;right:8px;background:#e2e8f0;color:#475569;border:none;width:26px;height:26px;border-radius:50%;font-weight:bold;font-size:14px;cursor:pointer;display:none;align-items:center;justify-content:center}',
+    '.filter-tabs{display:flex;gap:8px;margin-top:10px}',
+    '.tab-btn{flex:1;padding:6px;font-size:12px;font-weight:600;border:none;border-radius:6px;background:#1e293b;color:#94a3b8;cursor:pointer}',
+    '.tab-btn.active{background:#2563eb;color:#fff}',
+    '.env-warn{display:none;background:#fef3c7;color:#92400e;font-size:12px;padding:8px 12px;border-bottom:1px solid #f59e0b;font-weight:600}',
+    '.list{padding:12px;display:flex;flex-direction:column;gap:10px}',
+    '.card{background:#fff;border-radius:10px;padding:12px;border:2px solid transparent;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;gap:10px;align-items:flex-start}',
+    '.card.checked{border-color:#16a34a;background:#f0fdf4}',
+    '.card.locked{border-color:#d97706;background:#fffbeb}',
+    '.chk-box{width:24px;height:24px;accent-color:#16a34a;cursor:pointer;margin-top:2px}',
+    '.card-body{flex:1;font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}',
+    '.resi-inline{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border:1px solid #cbd5e1;padding:1px 6px;border-radius:5px;font-family:monospace;font-weight:700;font-size:13px;color:#0f172a;vertical-align:middle}',
+    '.copy-resi-btn{display:inline-flex;align-items:center;justify-content:center;background:#e2e8f0;border:none;border-radius:4px;padding:2px 5px;cursor:pointer;color:#1e293b;font-size:12px}',
+    '.copy-resi-btn:active{background:#2563eb;color:#fff}',
+    '.lock-col{display:flex;flex-direction:column;align-items:center;gap:4px}',
+    '.lock-btn{border:1px solid #cbd5e1;background:#f8fafc;color:#475569;border-radius:8px;width:38px;height:38px;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}',
+    '.card.locked .lock-btn{background:#fef3c7;border-color:#f59e0b;color:#b45309}',
+    '.wa-link{color:#2563eb;font-weight:700;text-decoration:underline}',
+    '.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;margin-bottom:6px}',
+    '.tag-cod{background:#fef3c7;color:#b45309}',
+    '.tag-non{background:#e0f2fe;color:#0369a1}',
+    '.tag-lock{background:#fde68a;color:#92400e;margin-left:4px}',
+    '.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #cbd5e1;padding:10px 14px;z-index:100}',
+    '.summary-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px}',
+    '.total-cod{font-size:15px;font-weight:800;color:#15803d}',
+    '.bottom-actions{display:flex;gap:8px}',
+    '.wa-btn{flex:1;background:#16a34a;color:#fff;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer}',
+    '.copy-rep-btn{background:#0f172a;color:#fff;border:none;padding:12px 14px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}',
+    '.empty{text-align:center;padding:40px 20px;color:#64748b;font-size:14px}',
+    '.fab-scan{position:fixed;right:18px;bottom:104px;width:58px;height:58px;border-radius:50%;background:#2563eb;color:#fff;border:3px solid #fff;box-shadow:0 4px 14px rgba(37,99,235,0.45);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:120}',
+    '.fab-scan:active{transform:scale(0.94)}',
+    '.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;z-index:300;display:none;box-shadow:0 4px 12px rgba(0,0,0,0.25);white-space:nowrap}',
+    '.scan-modal{position:fixed;inset:0;background:rgba(15,23,42,0.92);z-index:250;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}',
+    '.scan-box{width:100%;max-width:420px;background:#1e293b;color:#fff;border-radius:14px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.4)}',
+    '.scan-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#0f172a}',
+    '.scan-head-title{font-size:14px;font-weight:700}',
+    '.scan-head-btns{display:flex;gap:8px}',
+    '.icon-circle-btn{width:34px;height:34px;border-radius:50%;border:none;background:#334155;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}',
+    '.icon-circle-btn.active{background:#2563eb}',
+    '.cam-area{position:relative;width:100%;aspect-ratio:4/3;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}',
+    '#scanVideo{width:100%;height:100%;object-fit:cover}',
+    '.scan-frame{position:absolute;width:72%;height:56%;border:2px solid #38bdf8;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,0.45);pointer-events:none}',
+    '.scan-line{position:absolute;left:6%;right:6%;top:50%;height:2px;background:#ef4444;box-shadow:0 0 8px #ef4444}',
+    '.perm-alert{display:none;padding:16px;text-align:center;font-size:13px;line-height:1.45;color:#fef3c7}',
+    '.perm-actions{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}',
+    '.perm-btn{background:#2563eb;color:#fff;border:none;padding:8px 12px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer}',
+    '.perm-btn.sec{background:#475569}',
+    '.manual-panel{display:none;padding:14px;background:#1e293b;border-top:1px solid #334155}',
+    '.manual-panel label{display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;font-weight:600}',
+    '.manual-row{display:flex;gap:8px}',
+    '.manual-input{flex:1;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-family:monospace;font-size:14px}',
+    '.manual-submit{background:#16a34a;color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer}',
+    '.scan-foot{padding:10px 14px;font-size:12px;color:#94a3b8;text-align:center;background:#0f172a}',
+    '</style></head><body>',
+    '<div id="toast" class="toast"></div>',
+    '<div id="envWarn" class="env-warn"></div>',
+    '<div class="header"><div class="header-top"><div class="header-title">📦 ' + safeTitle + '</div><div class="badge-count" id="matchCount">0 Tampil</div></div>',
+    '<div class="search-wrap"><input type="text" id="searchInput" placeholder="Cari nama / 4 digit WA / resi / alamat..." oninput="handleSearch()"><button id="clearBtn" onclick="clearSearch()">✕</button></div>',
+    '<div class="filter-tabs"><button class="tab-btn active" id="tabAll" onclick="setTab(\'all\')">Semua (<span id="cntAll">0</span>)</button>',
+    '<button class="tab-btn" id="tabUnchecked" onclick="setTab(\'unchecked\')">Belum (<span id="cntUnchecked">0</span>)</button>',
+    '<button class="tab-btn" id="tabChecked" onclick="setTab(\'checked\')">Terkirim (<span id="cntChecked">0</span>)</button></div></div>',
+    '<div class="list" id="packageList"></div>',
+    '<button type="button" class="fab-scan" onclick="openScanner()" title="Scan Barcode / QR Resi" aria-label="Scan Barcode">',
+    '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>',
+    '</button>',
+    '<div class="scan-modal" id="scanModal">',
+    '  <div class="scan-box">',
+    '    <div class="scan-head">',
+    '      <div class="scan-head-title">📷 Scan QR / Barcode Resi</div>',
+    '      <div class="scan-head-btns">',
+    '        <button type="button" class="icon-circle-btn" id="toggleManualBtn" onclick="toggleManualInput()" title="Input Manual / Paste Resi">',
+    '          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+    '        </button>',
+    '        <button type="button" class="icon-circle-btn" onclick="closeScanner()" title="Tutup">✕</button>',
+    '      </div>',
+    '    </div>',
+    '    <div class="cam-area" id="camArea">',
+    '      <video id="scanVideo" playsinline muted></video>',
+    '      <div class="scan-frame" id="scanFrame"><div class="scan-line"></div></div>',
+    '      <div class="perm-alert" id="permAlert">',
+    '        <div id="permMsg">Akses kamera belum diizinkan atau diblokir browser.</div>',
+    '        <div class="perm-actions">',
+    '          <button type="button" class="perm-btn" onclick="requestCameraAgain()">🔄 Izinkan Kamera</button>',
+    '          <button type="button" class="perm-btn sec" onclick="openBrowserSettingsHelp()">⚙️ Pengaturan Browser</button>',
+    '          <button type="button" class="perm-btn sec" onclick="showManualOnly()">✏️ Input Manual</button>',
+    '        </div>',
+    '      </div>',
+    '    </div>',
+    '    <div class="manual-panel" id="manualPanel">',
+    '      <label for="manualResiInput">Barcode lecek/kusam? Paste atau ketik nomor resi:</label>',
+    '      <div class="manual-row">',
+    '        <input type="text" id="manualResiInput" class="manual-input" placeholder="Paste resi SPXID0..." onkeydown="if(event.key===\'Enter\')submitManualResi()">',
+    '        <button type="button" class="manual-submit" onclick="pasteToManual()">Paste</button>',
+    '        <button type="button" class="manual-submit" style="background:#2563eb" onclick="submitManualResi()">Cari</button>',
+    '      </div>',
+    '    </div>',
+    '    <div class="scan-foot" id="scanStatus">Arahkan kamera ke QR Code atau Barcode 1D resi</div>',
+    '  </div>',
+    '</div>',
+    '<div class="bottom-bar"><div class="summary-row"><span id="summaryText">Terkirim: <strong>0</strong> (0 COD, 0 Non)</span><span class="total-cod" id="totalCodText">Total: 0 IDR</span></div>',
+    '<div class="bottom-actions"><button class="wa-btn" onclick="sendToWhatsApp()">📲 Kirim Laporan WA</button><button class="copy-rep-btn" onclick="copyReportText()">📋 Salin</button></div></div>',
+    '<script>',
+    'var PACKAGES=' + safePackagesJson + ';',
+    'var ADMIN_WA="' + adminWa + '";',
+    'var TITLE_TEXT="' + safeTitle + '";',
+    'var CHK_KEY="' + checkedStorageKey + '";',
+    'var LCK_KEY="' + lockedStorageKey + '";',
+    'var checkedIds=new Set();',
+    'var lockedIds=new Set();',
+    'try{',
+    '  checkedIds=new Set(JSON.parse(localStorage.getItem(CHK_KEY)||"[]"));',
+    '  lockedIds=new Set(JSON.parse(localStorage.getItem(LCK_KEY)||"[]"));',
+    '}catch(e){}',
+    'if(window.location.protocol!=="https:"&&window.location.hostname!=="localhost"&&window.location.hostname!=="127.0.0.1"){',
+    '  var ew=document.getElementById("envWarn");',
+    '  ew.textContent="⚠️ Halaman ini dibuka lewat "+(window.location.protocol||"file lokal")+" (bukan HTTPS). Upload ke link HTTPS agar kamera live aktif, lalu buka sekali saat ada sinyal agar tersimpan offline.";',
+    '  ew.style.display="block";',
+    '}',
+    'var currentTab="all";',
+    'function showToast(msg){var t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(window._tTimer);window._tTimer=setTimeout(function(){t.style.display="none";},2200);}',
+    'function copyTextSafe(txt,label){',
+    '  if(navigator.clipboard&&navigator.clipboard.writeText){',
+    '    navigator.clipboard.writeText(txt).then(function(){showToast(label||"Tersalin: "+txt);}).catch(function(){fallbackCopy(txt,label);});',
+    '  }else{fallbackCopy(txt,label);}',
+    '}',
+    'function fallbackCopy(txt,label){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");showToast(label||"Tersalin: "+txt);}catch(e){alert("Salin manual: "+txt);}document.body.removeChild(ta);}',
+    'function copyResi(resi,ev){if(ev)ev.stopPropagation();copyTextSafe(resi,"Resi disalin: "+resi);}',
+    'function fmt(n){return n.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,".");}',
+    'function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}',
+    'function fmtCard(r,resi){',
+    '  var out=esc(r).replace(/(Tel:\\s*)(\\+62[0-9\\-\\s]+)/gi,function(m,p,ph){var c=ph.replace(/[^0-9]/g,"");return p+\'<a href="https://wa.me/\'+c+\'" target="_blank" class="wa-link" onclick="event.stopPropagation()">\'+ph+\'</a>\';});',
+    '  if(resi&&resi!=="RESI-TIDAK-TERDETEKSI"){',
+    '    var escResi=esc(resi);',
+    '    var copyIcon=\'<button type="button" class="copy-resi-btn" title="Salin Nomor Resi" onclick="copyResi(\\\'\'+escResi+\'\\\',event)">📋</button>\';',
+    '    out=out.replace(escResi,\'<span class="resi-inline">\'+escResi+copyIcon+\'</span>\');',
+    '  }',
+    '  return out;',
+    '}',
+    'function saveStorage(){try{localStorage.setItem(CHK_KEY,JSON.stringify(Array.from(checkedIds)));localStorage.setItem(LCK_KEY,JSON.stringify(Array.from(lockedIds)));}catch(e){}}',
+    'function calc(){var cods=[],non=0,checkedItems=[];PACKAGES.forEach(function(p){if(checkedIds.has(p.id)){checkedItems.push(p);if(p.isCod)cods.push(p.codAmount);else non++;}});var seen=new Set(),adj=cods.map(function(v){var cur=v;while(seen.has(cur)){cur=(Math.floor(cur/100)+1)*100;}seen.add(cur);return cur;});var tot=adj.reduce(function(a,b){return a+b;},0);return{sel:cods.length+non,codCnt:cods.length,nonCnt:non,adj:adj,tot:tot,checkedItems:checkedItems};}',
+    'function upd(){var r=calc();document.getElementById("cntAll").textContent=PACKAGES.length;document.getElementById("cntChecked").textContent=r.sel;document.getElementById("cntUnchecked").textContent=PACKAGES.length-r.sel;document.getElementById("summaryText").innerHTML="Terkirim: <strong>"+r.sel+"</strong> ("+r.codCnt+" COD, "+r.nonCnt+" Non)";document.getElementById("totalCodText").textContent="Total: "+fmt(r.tot)+" IDR";}',
+    'function tog(id){if(lockedIds.has(id))return;if(checkedIds.has(id))checkedIds.delete(id);else checkedIds.add(id);saveStorage();upd();ren();}',
+    'function togLock(id){if(lockedIds.has(id)){lockedIds.delete(id);}else{lockedIds.add(id);if(!checkedIds.has(id)){checkedIds.add(id);}}saveStorage();upd();ren();}',
+    'function setTab(t){currentTab=t;["all","unchecked","checked"].forEach(function(x){var el=document.getElementById("tab"+x.charAt(0).toUpperCase()+x.slice(1));if(el)el.classList.toggle("active",x===t);});ren();}',
+    'function handleSearch(){var q=document.getElementById("searchInput").value;document.getElementById("clearBtn").style.display=q.length>0?"flex":"none";ren();}',
+    'function clearSearch(){var i=document.getElementById("searchInput");i.value="";document.getElementById("clearBtn").style.display="none";i.focus();ren();}',
+    'function ren(){var q=document.getElementById("searchInput").value.trim().toLowerCase(),c=document.getElementById("packageList");var f=PACKAGES.filter(function(p){var ch=checkedIds.has(p.id);if(currentTab==="checked"&&!ch)return false;if(currentTab==="unchecked"&&ch)return false;if(!q)return true;var normHay=(p.text+" "+p.resi).toLowerCase();var normQ=q.replace(/\\s+/g,"");return normHay.indexOf(q)!==-1||normHay.replace(/\\s+/g,"").indexOf(normQ)!==-1;});document.getElementById("matchCount").textContent=f.length+" Tampil";if(!f.length){c.innerHTML=\'<div class="empty">Tidak ada data yang cocok.</div>\';return;}c.innerHTML=f.map(function(p){var ch=checkedIds.has(p.id);var lk=lockedIds.has(p.id);var bg=p.isCod?\'<span class="tag tag-cod">COD • \'+fmt(p.codAmount)+\' IDR</span>\':\'<span class="tag tag-non">NON-COD</span>\';var lTag=lk?\'<span class="tag tag-lock">TERKUNCI</span>\':\'\';return\'<div class="card \'+(ch?"checked ":"")+(lk?"locked":"")+\'" onclick="tog(\\\'\'+p.id+\'\\\')"><div><input type="checkbox" class="chk-box" \'+(ch?"checked ":"")+(lk?"disabled ":"")+\'onclick="event.stopPropagation();tog(\\\'\'+p.id+\'\\\')"></div><div class="card-body">\'+bg+lTag+\'<br>\'+fmtCard(p.text,p.resi)+\'</div><div class="lock-col"><button type="button" class="lock-btn" title="Kunci / Buka Kunci" onclick="event.stopPropagation();togLock(\\\'\'+p.id+\'\\\')">\'+(lk?"🔒":"🔓")+\'</button></div></div>\';}).join("");}',
+    'function cleanItemText(raw){return raw.replace(/^Receiver Information\\s*/i,"").trim();}',
+    'function buildReportMessage(){var r=calc();if(!r.sel)return null;var l=["*LAPORAN PAKET TERKIRIM*","Area/Trip: "+TITLE_TEXT,"Total Terkirim: "+r.sel+" Paket ("+r.codCnt+" COD, "+r.nonCnt+" Non-COD)",""];l.push("Detail Item Terkirim:");r.checkedItems.forEach(function(item,idx){var st=item.isCod?("COD "+fmt(item.codAmount)+" IDR"):"Non-COD";l.push("--- Item "+(idx+1)+" ["+st+"] ---");l.push(cleanItemText(item.text));l.push("");});if(r.adj.length){l.push("Rincian Nominal COD ("+r.codCnt+" data):");r.adj.forEach(function(n){l.push(fmt(n)+" IDR");});l.push("");}l.push("Total: "+fmt(r.tot)+" IDR");return l.join("\\n");}',
+    'function sendToWhatsApp(){var rawMsg=buildReportMessage();if(!rawMsg){alert("Belum ada paket yang dicentang.");return;}var msg=encodeURIComponent(rawMsg);var u=ADMIN_WA?("https://wa.me/"+ADMIN_WA+"?text="+msg):("https://wa.me/?text="+msg);var win=window.open(u,"_blank");if(!win){window.location.href=u;}}',
+    'function copyReportText(){var rawMsg=buildReportMessage();if(!rawMsg){alert("Belum ada paket yang dicentang.");return;}copyTextSafe(rawMsg,"Laporan tersalin! Silakan paste ke WA Admin.");}',
+    'var scanStream=null,scanTimer=null,barcodeDetector=null;',
+    'function openScanner(){',
+    '  document.getElementById("scanModal").style.display="flex";',
+    '  document.getElementById("permAlert").style.display="none";',
+    '  document.getElementById("scanVideo").style.display="block";',
+    '  document.getElementById("scanFrame").style.display="block";',
+    '  document.getElementById("manualPanel").style.display="none";',
+    '  document.getElementById("toggleManualBtn").classList.remove("active");',
+    '  startCamera();',
+    '}',
+    'function closeScanner(){',
+    '  document.getElementById("scanModal").style.display="none";',
+    '  stopCamera();',
+    '}',
+    'function stopCamera(){',
+    '  if(scanTimer){clearInterval(scanTimer);scanTimer=null;}',
+    '  if(scanStream){scanStream.getTracks().forEach(function(t){t.stop();});scanStream=null;}',
+    '}',
+    'function toggleManualInput(){',
+    '  var p=document.getElementById("manualPanel");',
+    '  var btn=document.getElementById("toggleManualBtn");',
+    '  var isOpen=p.style.display==="block";',
+    '  p.style.display=isOpen?"none":"block";',
+    '  btn.classList.toggle("active",!isOpen);',
+    '  if(!isOpen){var inp=document.getElementById("manualResiInput");inp.focus();}',
+    '}',
+    'function showManualOnly(){',
+    '  document.getElementById("manualPanel").style.display="block";',
+    '  document.getElementById("toggleManualBtn").classList.add("active");',
+    '  document.getElementById("manualResiInput").focus();',
+    '}',
+    'function pasteToManual(){',
+    '  var inp=document.getElementById("manualResiInput");',
+    '  if(navigator.clipboard&&navigator.clipboard.readText){',
+    '    navigator.clipboard.readText().then(function(txt){inp.value=txt.trim();submitManualResi();}).catch(function(){inp.focus();showToast("Tekan lama kotak input lalu pilih Tempel");});',
+    '  }else{inp.focus();showToast("Tekan lama kotak input lalu pilih Tempel");}',
+    '}',
+    'function submitManualResi(){',
+    '  var val=document.getElementById("manualResiInput").value.trim();',
+    '  if(!val){showToast("Masukkan nomor resi dulu");return;}',
+    '  handleScannedCode(val);',
+    '}',
+    'function handleScannedCode(rawCode){',
+    '  var clean=rawCode.trim().toUpperCase().replace(/^SPXIDO/,"SPXID0");',
+    '  closeScanner();',
+    '  setTab("all");',
+    '  var inp=document.getElementById("searchInput");',
+    '  inp.value=clean;',
+    '  document.getElementById("clearBtn").style.display="flex";',
+    '  ren();',
+    '  var found=PACKAGES.find(function(p){return p.resi.toUpperCase()===clean||p.text.toUpperCase().indexOf(clean)!==-1;});',
+    '  if(found){showToast("Ditemukan: "+found.resi);}',
+    '  else{showToast("Filter resi: "+clean);}',
+    '}',
+    'function requestCameraAgain(){',
+    '  document.getElementById("permAlert").style.display="none";',
+    '  document.getElementById("scanVideo").style.display="block";',
+    '  document.getElementById("scanFrame").style.display="block";',
+    '  startCamera();',
+    '}',
+    'function openBrowserSettingsHelp(){',
+    '  alert("Cara mengizinkan kamera di HTTPS:\\n1. Buka link trip kurir lewat Google Chrome (HTTPS).\\n2. Ketuk ikon gembok / setelan situs di address bar > Kamera > Izinkan.\\n3. Pastikan juga izin Kamera Chrome di Pengaturan HP aktif.");',
+    '}',
+    'function startCamera(){',
+    '  var status=document.getElementById("scanStatus");',
+    '  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){',
+    '    showPermError("Konteks ini belum mendukung akses kamera live (pastikan dibuka lewat HTTPS di Chrome) atau klik ikon pensil untuk input manual.");',
+    '    return;',
+    '  }',
+    '  status.textContent="Meminta izin kamera...";',
+    '  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}})',
+    '  .then(function(stream){',
+    '    scanStream=stream;',
+    '    var video=document.getElementById("scanVideo");',
+    '    video.srcObject=stream;',
+    '    video.play();',
+    '    status.textContent="Arahkan ke QR Code atau Barcode 1D resi...";',
+    '    initBarcodeLoop(video);',
+    '  })',
+    '  .catch(function(err){',
+    '    showPermError("Izin kamera ditolak atau diblokir. Klik Izinkan Kamera, atur di Pengaturan Browser, atau klik ikon pensil untuk tempel resi manual.");',
+    '  });',
+    '}',
+    'function showPermError(msg){',
+    '  document.getElementById("scanVideo").style.display="none";',
+    '  document.getElementById("scanFrame").style.display="none";',
+    '  document.getElementById("permMsg").textContent=msg;',
+    '  document.getElementById("permAlert").style.display="block";',
+    '  document.getElementById("scanStatus").textContent="Kamera tidak aktif";',
+    '}',
+    'function initBarcodeLoop(video){',
+    '  if("BarcodeDetector" in window){',
+    '    try{',
+    '      barcodeDetector=new BarcodeDetector({formats:["qr_code","code_128","code_39","ean_13","ean_8","codabar","itf"]});',
+    '    }catch(e){barcodeDetector=new BarcodeDetector();}',
+    '    scanTimer=setInterval(function(){',
+    '      if(video.readyState===video.HAVE_ENOUGH_DATA){',
+    '        barcodeDetector.detect(video).then(function(codes){',
+    '          if(codes&&codes.length>0&&codes[0].rawValue){',
+    '            handleScannedCode(codes[0].rawValue);',
+    '          }',
+    '        }).catch(function(){});',
+    '      }',
+    '    },350);',
+    '  }else{',
+    '    document.getElementById("scanStatus").textContent="Deteksi otomatis tidak didukung browser ini — gunakan ikon pensil untuk tempel resi.";',
+    '    showManualOnly();',
+    '  }',
+    '}',
+    'upd();ren();',
+    '<\/script></body></html>'
+  ];
+
+  var finalHtml = htmlParts.join('');
+  document.getElementById('outBox').style.display = 'block';
+  document.getElementById('outCode').value = finalHtml;
+
+  if (!shouldCopy) {
+    try {
+      var blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = (courierName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'data-paket') + '.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      statusEl.style.color = '#15803d';
+      statusEl.textContent = 'Perintah download dijalankan (' + packages.length + ' paket). Kode juga tersedia di bawah.';
+    } catch (e) {
+      statusEl.style.color = '#b45309';
+      statusEl.textContent = 'Download otomatis diblokir HP. Silakan salin kode di bawah ke Acode.';
+    }
+    return;
+  }
+
+  copyOutput(packages.length);
+}
+
+function copyOutput(pkgCount) {
+  var statusEl = document.getElementById('statusMsg');
+  var ta = document.getElementById('outCode');
+  ta.select();
+  ta.setSelectionRange(0, ta.value.length);
+
+  var infoPrefix = pkgCount ? ('Berhasil memproses ' + pkgCount + ' paket. ') : '';
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).then(function() {
+      statusEl.style.color = '#15803d';
+      statusEl.textContent = infoPrefix + 'Kode sudah tersalin! Tempel ke berkas baru (.html) di Acode.';
+    }).catch(function() {
+      fallbackExecCopy(infoPrefix);
+    });
+  } else {
+    fallbackExecCopy(infoPrefix);
+  }
+}
+
+function fallbackExecCopy(infoPrefix) {
+  var statusEl = document.getElementById('statusMsg');
+  var ta = document.getElementById('outCode');
+  try {
+    document.execCommand('copy');
+    statusEl.style.color = '#15803d';
+    statusEl.textContent = infoPrefix + 'Kode sudah tersalin! Tempel ke berkas baru (.html) di Acode.';
+  } catch (e) {
+    statusEl.style.color = '#b45309';
+    statusEl.textContent = infoPrefix + 'Tekan lama di kotak kode lalu pilih Salin semua.';
+  }
+}
+</script>
+</body>
+</html>
