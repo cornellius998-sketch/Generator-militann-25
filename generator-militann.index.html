@@ -32,22 +32,17 @@
       background: #2563eb; color: #fff; border: none; padding: 13px 16px;
       font-size: 13.5px; font-weight: 700; border-radius: 8px; cursor: pointer;
     }
-    button.share-link-btn {
-      background: #7c3aed; color: #fff; border: none; padding: 13px 16px;
-      font-size: 13.5px; font-weight: 700; border-radius: 8px; cursor: pointer;
-    }
-    .status { margin-top: 12px; font-size: 13px; font-weight: 600; color: #15803d; min-height: 18px; word-break: break-all; }
+    .status { margin-top: 12px; font-size: 13px; font-weight: 600; color: #15803d; min-height: 18px; }
 
     .saved-trips-box { margin-top: 22px; padding-top: 18px; border-top: 1px solid #e2e8f0; }
     .saved-trips-title { font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .trip-list { display: flex; flex-direction: column; gap: 8px; }
-    .trip-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 12px; border-radius: 8px; flex-wrap: wrap; }
-    .trip-info { flex: 1; min-width: 160px; }
+    .trip-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 12px; border-radius: 8px; }
+    .trip-info { flex: 1; min-width: 0; }
     .trip-name { font-size: 14px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .trip-meta { font-size: 12px; color: #64748b; margin-top: 2px; }
-    .trip-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+    .trip-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .btn-open-trip { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-share-trip { background: #7c3aed; color: #fff; border: none; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-del-trip { background: #fee2e2; color: #b91c1c; border: none; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .empty-trips { font-size: 13px; color: #64748b; background: #f8fafc; padding: 12px; border-radius: 8px; text-align: center; }
 
@@ -59,196 +54,8 @@
     .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .badge-count { background: #334155; font-size: 12px; padding: 4px 8px; border-radius: 99px; white-space: nowrap; }
     .switch-trip-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
-    .share-ws-btn { background: #7c3aed; color: #fff; border: none; font-size: 11.5px; font-weight: 700; padding: 5px 9px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
     .search-wrap { position: relative; display: flex; align-items: center; }
     #searchInput { width: 100%; padding: 11px 38px 11px 14px; border-radius: 8px; border: none; font-size: 15px; background: #fff; color: #0f172a; margin-bottom: 0; }
     #clearBtn { position: absolute; right: 8px; background: #e2e8f0; color: #475569; border: none; width: 26px; height: 26px; border-radius: 50%; font-weight: bold; font-size: 14px; cursor: pointer; display: none; align-items: center; justify-content: center; }
     .filter-tabs { display: flex; gap: 8px; margin-top: 10px; }
-    .tab-btn { flex: 1; padding: 6px; font-size: 12px; font-weight: 600; border: none; border-radius: 6px; background: #1e293b; color: #94a3b8; cursor: pointer; }
-    .tab-btn.active { background: #2563eb; color: #fff; }
-
-    .group-toolbar { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
-    .group-create-input { flex: 1; margin-bottom: 0; padding: 8px 10px; font-size: 13px; border-radius: 7px; border: 1px solid #334155; background: #1e293b; color: #fff; }
-    .group-create-input::placeholder { color: #94a3b8; }
-    .group-add-btn { background: #16a34a; color: #fff; border: none; padding: 8px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .group-assign-btn { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-
-    /* ACCORDION GROUPS */
-    .list { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-    .acc-group { background: #e2e8f0; border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; }
-    .acc-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 12px; background: #1e293b; color: #fff; cursor: pointer; user-select: none; }
-    .acc-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-    .acc-arrow { font-size: 12px; font-weight: 800; color: #93c5fd; width: 16px; text-align: center; }
-    .acc-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .acc-badge { background: #334155; color: #f8fafc; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
-    .acc-badge-default { background: #0369a1; color: #e0f2fe; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px; white-space: nowrap; }
-    .acc-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .acc-del-btn { background: #dc2626; color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-    .acc-body { display: none; padding: 10px; flex-direction: column; gap: 10px; background: #f1f5f9; }
-    .acc-body.open { display: flex; }
-
-    .card { background: #fff; border-radius: 10px; padding: 12px; border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: flex; gap: 10px; align-items: flex-start; transition: border-color 0.2s, box-shadow 0.2s; }
-    .card.checked { border-color: #16a34a; background: #f0fdf4; }
-    .card.locked { border-color: #d97706; background: #fffbeb; }
-    .card.highlighted { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.25); }
-    .chk-box { width: 24px; height: 24px; accent-color: #16a34a; cursor: pointer; margin-top: 2px; }
-    .card-body { flex: 1; font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
-    .resi-inline { display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 1px 6px; border-radius: 5px; font-family: monospace; font-weight: 700; font-size: 13px; color: #0f172a; vertical-align: middle; }
-    .copy-resi-btn { display: inline-flex; align-items: center; justify-content: center; background: #e2e8f0; border: none; border-radius: 4px; padding: 2px 5px; cursor: pointer; color: #1e293b; font-size: 12px; }
-    .copy-resi-btn:active { background: #2563eb; color: #fff; }
-    .lock-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .lock-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; border-radius: 8px; width: 38px; height: 38px; font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .card.locked .lock-btn { background: #fef3c7; border-color: #f59e0b; color: #b45309; }
-    .move-grp-select { width: auto; max-width: 110px; margin-bottom: 0; padding: 5px 6px; font-size: 11.5px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; }
-    .wa-link { color: #2563eb; font-weight: 700; text-decoration: underline; }
-    .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-bottom: 6px; }
-    .tag-cod { background: #fef3c7; color: #b45309; }
-    .tag-non { background: #e0f2fe; color: #0369a1; }
-    .tag-lock { background: #fde68a; color: #92400e; margin-left: 4px; }
-    .tag-multi { background: #ffedd5; color: #c2410c; margin-left: 4px; }
-    .tag-dup { background: #fee2e2; color: #b91c1c; margin-left: 4px; }
-    .tag-tf { background: #dbeafe; color: #1d4ed8; margin-left: 4px; }
-
-    /* TRANSFER TOGGLE SWITCH */
-    .tf-row { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; padding: 5px 9px; border-radius: 8px; background: #f8fafc; border: 1px solid #cbd5e1; user-select: none; }
-    .tf-row.active { background: #eff6ff; border-color: #3b82f6; }
-    .tf-label { font-size: 12px; font-weight: 700; color: #334155; }
-    .tf-row.active .tf-label { color: #1d4ed8; }
-    .switch { position: relative; display: inline-block; width: 38px; height: 22px; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1; transition: .2s; border-radius: 999px; }
-    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: #fff; transition: .2s; border-radius: 50%; }
-    input:checked + .slider { background-color: #2563eb; }
-    input:checked + .slider:before { transform: translateX(16px); }
-
-    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #cbd5e1; padding: 10px 14px; z-index: 100; }
-    .summary-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 12.5px; gap: 8px; }
-    .cod-breakdown { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; gap: 8px; background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
-    .total-cash { color: #15803d; }
-    .total-tf { color: #1d4ed8; }
-    .bottom-actions { display: flex; gap: 8px; }
-    .wa-btn { flex: 1; background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .copy-rep-btn { background: #0f172a; color: #fff; border: none; padding: 12px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .empty { text-align: center; padding: 30px 16px; color: #64748b; font-size: 13.5px; }
-
-    /* FAB, TOAST & MODALS */
-    .fab-scan { position: fixed; right: 18px; bottom: 132px; width: 58px; height: 58px; border-radius: 50%; background: #2563eb; color: #fff; border: 3px solid #fff; box-shadow: 0 4px 14px rgba(37,99,235,0.45); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 120; }
-    .fab-scan:active { transform: scale(0.94); }
-    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 13px; font-weight: 700; z-index: 360; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25); max-width: 92%; text-align: center; }
-
-    .scan-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.92); z-index: 250; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
-    .scan-box { width: 100%; max-width: 420px; background: #1e293b; color: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4); max-height: 92vh; overflow-y: auto; }
-    .scan-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #0f172a; }
-    .scan-head-title { font-size: 14px; font-weight: 700; }
-    .scan-head-btns { display: flex; gap: 8px; }
-    .icon-circle-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: #334155; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .icon-circle-btn.active { background: #2563eb; }
-    .group-assign-strip { padding: 10px 14px; background: #0f172a; border-bottom: 1px solid #334155; }
-    .group-assign-strip label { color: #cbd5e1; font-size: 12px; margin-bottom: 4px; }
-    .group-assign-strip select { margin-bottom: 0; padding: 8px 10px; font-size: 13px; }
-    .assign-feedback { margin-top: 8px; padding: 9px 11px; border-radius: 8px; background: #14532d; color: #dcfce7; font-size: 13px; font-weight: 800; display: none; }
-    .multi-alert-box { margin-top: 8px; padding: 9px 10px; border-radius: 8px; background: #7c2d12; color: #ffedd5; border: 1px solid #fb923c; font-size: 12px; line-height: 1.4; display: none; }
-    .dup-alert-box { margin-top: 8px; padding: 9px 10px; border-radius: 8px; background: #7f1d1d; color: #fee2e2; border: 1px solid #f87171; font-size: 12px; line-height: 1.4; display: none; }
-
-    .cam-area { position: relative; width: 100%; aspect-ratio: 4/3; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    #scanVideo { width: 100%; height: 100%; object-fit: cover; }
-    .scan-frame { position: absolute; width: 72%; height: 56%; border: 2px solid #38bdf8; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.45); pointer-events: none; }
-    .scan-line { position: absolute; left: 6%; right: 6%; top: 50%; height: 2px; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
-    .perm-alert { display: none; padding: 16px; text-align: center; font-size: 13px; line-height: 1.45; color: #fef3c7; }
-    .perm-actions { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
-    .perm-btn { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .perm-btn.sec { background: #475569; }
-    .manual-panel { display: none; padding: 14px; background: #1e293b; border-top: 1px solid #334155; }
-    .manual-panel label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
-    .manual-row { display: flex; gap: 8px; }
-    .manual-input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-family: monospace; font-size: 14px; margin-bottom: 0; }
-    .manual-submit { background: #16a34a; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .search-results-box { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
-    .search-hit-item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 9px 11px; font-size: 12.5px; line-height: 1.4; cursor: pointer; }
-    .search-hit-item:hover { border-color: #38bdf8; }
-    .search-hit-item.multi-focus { border-color: #fb923c; background: #29150c; }
-    .scan-foot { padding: 10px 14px; font-size: 12px; color: #94a3b8; text-align: center; background: #0f172a; }
-
-    /* CUSTOM UI CONFIRM MODAL */
-    .confirm-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 340; display: none; align-items: center; justify-content: center; padding: 18px; }
-    .confirm-card { width: 100%; max-width: 380px; background: #fff; color: #0f172a; border-radius: 14px; padding: 18px; box-shadow: 0 14px 30px rgba(0,0,0,0.35); border-top: 5px solid #dc2626; }
-    .confirm-title { font-size: 16px; font-weight: 800; margin: 0 0 8px 0; color: #0f172a; }
-    .confirm-desc { font-size: 13.5px; color: #475569; line-height: 1.5; margin: 0 0 16px 0; }
-    .confirm-actions { display: flex; gap: 10px; justify-content: flex-end; }
-    .btn-cancel-ui { background: #e2e8f0; color: #1e293b; border: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .btn-danger-ui { background: #dc2626; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-  </style>
-</head>
-<body>
-
-<div id="toast" class="toast"></div>
-
-<!-- MODAL KONFIRMASI HAPUS GRUP (UI BAGUS) -->
-<div class="confirm-modal" id="confirmDeleteGroupModal">
-  <div class="confirm-card">
-    <h3 class="confirm-title">⚠️ Hapus Grup Ini?</h3>
-    <p class="confirm-desc" id="confirmDeleteGroupDesc">Tindakan ini akan menghapus grup terpilih.</p>
-    <div class="confirm-actions">
-      <button type="button" class="btn-cancel-ui" onclick="closeDeleteGroupModal()">Batal</button>
-      <button type="button" class="btn-danger-ui" id="confirmDeleteGroupBtn">Ya, Hapus Grup</button>
-    </div>
-  </div>
-</div>
-
-<!-- HALAMAN INPUT & DAFTAR TRIP (BERJALAN LANGSUNG DI HTTPS) -->
-<div id="generatorView">
-  <div class="container">
-    <h1>📦 Workspace Trip Kurir (HTTPS + Grup)</h1>
-    <p class="sub">Simpan, buka langsung, atau bagikan <strong>Link HTTPS terisi data trip</strong> ke kurir agar langsung terbuka di browser HP mereka dengan akses kamera aktif.</p>
-
-    <div id="envBanner" class="env-banner"></div>
-
-    <div class="row">
-      <div class="col">
-        <label for="adminWa">Nomor WA Admin (Format 628...)</label>
-        <input type="text" id="adminWa" placeholder="Contoh: 6287733952978" value="628">
-      </div>
-      <div class="col">
-        <label for="courierName">Nama Kurir / Trip / Angkatan</label>
-        <input type="text" id="courierName" placeholder="Contoh: Patke njajal trip">
-      </div>
-    </div>
-
-    <label for="rawData">Tempel Data Paket di Sini:</label>
-    <textarea id="rawData" class="raw-input" placeholder="Tempel data paket hasil OCR / daftar resi di sini..."></textarea>
-
-    <div class="btn-group">
-      <button type="button" class="primary-btn" onclick="saveAndOpenTrip()">🚀 Simpan &amp; Buka Trip Langsung</button>
-      <button type="button" class="secondary-btn" onclick="saveTripOnly()">💾 Simpan ke Daftar Trip</button>
-      <button type="button" class="share-link-btn" onclick="saveAndShareTripLink()">🔗 Simpan &amp; Share Link Trip</button>
-    </div>
-
-    <div class="status" id="statusMsg"></div>
-
-    <div class="saved-trips-box">
-      <div class="saved-trips-title">
-        <span>Trip Tersimpan di Browser</span>
-        <span id="tripCountBadge" style="font-size:12px;color:#64748b;font-weight:600;">0 Trip</span>
-      </div>
-      <div id="savedTripsList" class="trip-list"></div>
-    </div>
-  </div>
-</div>
-
-<!-- HALAMAN KERJA TRIP AKTIF -->
-<div id="workspaceView">
-  <div class="header">
-    <div class="header-top">
-      <div class="header-title" id="wsTitle">📦 Trip Aktif</div>
-      <div class="header-right">
-        <div class="badge-count" id="matchCount">0 Tampil</div>
-        <button type="button" class="share-ws-btn" onclick="shareActiveTripLink()" title="Bagikan Link HTTPS yang sudah terisi trip & grup ini ke kurir">🔗 Share Link</button>
-        <button type="button" class="switch-trip-btn" onclick="openGeneratorView()">☰ Trip</button>
-      </div>
-    </div>
-    <div class="search-wrap">
-      <input type="text" id="searchInput" placeholder="Cari nama / 4 digit WA / resi / alamat..." oninput="handleSearch()">
-      <button type="button" id="clearBtn" onclick="clearSearch()">✕</button>
-    </div>
-    <div class="filter-tabs">
-      <button type="button" class="tab
+    .tab-btn { flex: 1; padding: 6px; font-size: 12px
