@@ -32,17 +32,22 @@
       background: #2563eb; color: #fff; border: none; padding: 13px 16px;
       font-size: 13.5px; font-weight: 700; border-radius: 8px; cursor: pointer;
     }
+    button.share-link-btn {
+      background: #7c3aed; color: #fff; border: none; padding: 13px 16px;
+      font-size: 13.5px; font-weight: 700; border-radius: 8px; cursor: pointer;
+    }
     .status { margin-top: 12px; font-size: 13px; font-weight: 600; color: #15803d; min-height: 18px; }
 
     .saved-trips-box { margin-top: 22px; padding-top: 18px; border-top: 1px solid #e2e8f0; }
     .saved-trips-title { font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .trip-list { display: flex; flex-direction: column; gap: 8px; }
-    .trip-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 12px; border-radius: 8px; }
-    .trip-info { flex: 1; min-width: 0; }
+    .trip-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 12px; border-radius: 8px; flex-wrap: wrap; }
+    .trip-info { flex: 1; min-width: 160px; }
     .trip-name { font-size: 14px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .trip-meta { font-size: 12px; color: #64748b; margin-top: 2px; }
-    .trip-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .trip-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
     .btn-open-trip { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-share-trip { background: #7c3aed; color: #fff; border: none; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-del-trip { background: #fee2e2; color: #b91c1c; border: none; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .empty-trips { font-size: 13px; color: #64748b; background: #f8fafc; padding: 12px; border-radius: 8px; text-align: center; }
 
@@ -54,6 +59,7 @@
     .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .badge-count { background: #334155; font-size: 12px; padding: 4px 8px; border-radius: 99px; white-space: nowrap; }
     .switch-trip-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+    .share-ws-btn { background: #7c3aed; color: #fff; border: none; font-size: 11.5px; font-weight: 700; padding: 5px 9px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
     .search-wrap { position: relative; display: flex; align-items: center; }
     #searchInput { width: 100%; padding: 11px 38px 11px 14px; border-radius: 8px; border: none; font-size: 15px; background: #fff; color: #0f172a; margin-bottom: 0; }
     #clearBtn { position: absolute; right: 8px; background: #e2e8f0; color: #475569; border: none; width: 26px; height: 26px; border-radius: 50%; font-weight: bold; font-size: 14px; cursor: pointer; display: none; align-items: center; justify-content: center; }
@@ -193,7 +199,7 @@
 <div id="generatorView">
   <div class="container">
     <h1>📦 Workspace Trip Kurir (HTTPS + Grup)</h1>
-    <p class="sub">Simpan dan buka trip langsung di halaman HTTPS ini tanpa perlu mengunduh file .html baru. Semua item baru otomatis masuk ke <strong>Grup Default</strong>.</p>
+    <p class="sub">Simpan, buka langsung, atau bagikan <strong>Link HTTPS terisi data trip</strong> ke kurir agar langsung terbuka di browser HP mereka dengan akses kamera aktif.</p>
 
     <div id="envBanner" class="env-banner"></div>
 
@@ -214,6 +220,7 @@
     <div class="btn-group">
       <button type="button" class="primary-btn" onclick="saveAndOpenTrip()">🚀 Simpan &amp; Buka Trip Langsung</button>
       <button type="button" class="secondary-btn" onclick="saveTripOnly()">💾 Simpan ke Daftar Trip</button>
+      <button type="button" class="share-link-btn" onclick="saveAndShareTripLink()">🔗 Simpan &amp; Share Link Trip</button>
     </div>
 
     <div class="status" id="statusMsg"></div>
@@ -235,6 +242,7 @@
       <div class="header-title" id="wsTitle">📦 Trip Aktif</div>
       <div class="header-right">
         <div class="badge-count" id="matchCount">0 Tampil</div>
+        <button type="button" class="share-ws-btn" onclick="shareActiveTripLink()" title="Bagikan Link HTTPS yang sudah terisi trip & grup ini ke kurir">🔗 Share Link</button>
         <button type="button" class="switch-trip-btn" onclick="openGeneratorView()">☰ Trip</button>
       </div>
     </div>
@@ -426,7 +434,7 @@ function showToast(msg) {
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(window._tTimer);
-  window._tTimer = setTimeout(function() { t.style.display = 'none'; }, 3000);
+  window._tTimer = setTimeout(function() { t.style.display = 'none'; }, 3200);
 }
 
 function copyTextSafe(txt, label) {
@@ -635,6 +643,253 @@ function persistTrips() {
   }
 }
 
+/* URL-SAFE COMPRESSION & SHAREABLE HTTPS TRIP LINK */
+function toBase64Url(bytes) {
+  var bin = '';
+  for (var i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(b64u) {
+  var b64 = b64u.replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  var bin = atob(b64);
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return bytes;
+}
+
+async function encodePayloadToHashToken(payloadObj) {
+  var jsonStr = JSON.stringify(payloadObj);
+  var rawBytes = new TextEncoder().encode(jsonStr);
+  if (typeof CompressionStream !== 'undefined') {
+    try {
+      var cs = new CompressionStream('deflate-raw');
+      var writer = cs.writable.getWriter();
+      writer.write(rawBytes);
+      writer.close();
+      var buf = await new Response(cs.readable).arrayBuffer();
+      return 'z1.' + toBase64Url(new Uint8Array(buf));
+    } catch (e) {}
+  }
+  return 'u1.' + toBase64Url(rawBytes);
+}
+
+async function decodeHashTokenToPayload(token) {
+  if (!token) return null;
+  if (token.indexOf('z1.') === 0) {
+    if (typeof DecompressionStream === 'undefined') return null;
+    var compBytes = fromBase64Url(token.slice(3));
+    var ds = new DecompressionStream('deflate-raw');
+    var writer = ds.writable.getWriter();
+    writer.write(compBytes);
+    writer.close();
+    var buf = await new Response(ds.readable).arrayBuffer();
+    var jsonStr = new TextDecoder().decode(new Uint8Array(buf));
+    return JSON.parse(jsonStr);
+  }
+  if (token.indexOf('u1.') === 0) {
+    var rawBytes = fromBase64Url(token.slice(3));
+    var jsonStr2 = new TextDecoder().decode(rawBytes);
+    return JSON.parse(jsonStr2);
+  }
+  return null;
+}
+
+function buildCompactTripPayload(tripObj) {
+  var grpState = null;
+  try {
+    grpState = JSON.parse(localStorage.getItem('kurir_groups_' + tripObj.id) || 'null');
+  } catch (e) {}
+
+  if (!grpState && activeTripId === tripObj.id) {
+    grpState = {
+      groups: GROUPS,
+      openState: GROUP_OPEN_STATE,
+      orderCounter: groupOrderCounter
+    };
+  }
+
+  var groupsList = (grpState && Array.isArray(grpState.groups) && grpState.groups.length)
+    ? grpState.groups.map(function(g) {
+        return [g.id, g.name, g.isDefault ? 1 : 0];
+      })
+    : [[DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME, 1]];
+
+  var pkgsCompact = (tripObj.packages || []).map(function(p, idx) {
+    var gid = p.groupId || DEFAULT_GROUP_ID;
+    var seq = (typeof p.groupSeq === 'number' && isFinite(p.groupSeq)) ? p.groupSeq : (idx + 1);
+    return [
+      p.id || ('pkg_' + (idx + 1)),
+      p.resi || '',
+      p.text || '',
+      p.isCod ? 1 : 0,
+      Number(p.codAmount) || 0,
+      gid,
+      seq
+    ];
+  });
+
+  return {
+    v: 1,
+    i: tripObj.id,
+    t: tripObj.title || 'Data Paket Lapangan',
+    w: tripObj.adminWa || '',
+    g: groupsList,
+    p: pkgsCompact
+  };
+}
+
+function expandCompactTripPayload(compact) {
+  if (!compact || !compact.i || !Array.isArray(compact.p)) return null;
+
+  var parsedGroups = Array.isArray(compact.g) && compact.g.length
+    ? compact.g.map(function(gArr) {
+        return {
+          id: gArr[0],
+          name: gArr[1],
+          isDefault: Boolean(gArr[2]) || gArr[0] === DEFAULT_GROUP_ID
+        };
+      })
+    : [{ id: DEFAULT_GROUP_ID, name: DEFAULT_GROUP_NAME, isDefault: true }];
+
+  var maxSeq = 0;
+  var parsedPkgs = compact.p.map(function(pArr, idx) {
+    var seq = (typeof pArr[6] === 'number' && isFinite(pArr[6])) ? pArr[6] : (idx + 1);
+    if (seq > maxSeq) maxSeq = seq;
+    return {
+      id: pArr[0] || ('pkg_' + (idx + 1)),
+      resi: pArr[1] || 'RESI-TIDAK-TERDETEKSI',
+      text: pArr[2] || '',
+      isCod: Boolean(pArr[3]),
+      codAmount: Number(pArr[4]) || 0,
+      groupId: pArr[5] || DEFAULT_GROUP_ID,
+      groupSeq: seq
+    };
+  });
+
+  var openState = {};
+  parsedGroups.forEach(function(g) { openState[g.id] = true; });
+
+  return {
+    trip: {
+      id: compact.i,
+      title: compact.t || 'Data Paket Lapangan',
+      adminWa: compact.w || '',
+      packages: parsedPkgs,
+      createdAt: Date.now()
+    },
+    groupState: {
+      groups: parsedGroups,
+      openState: openState,
+      orderCounter: Math.max(maxSeq, parsedPkgs.length),
+      pkgGroups: parsedPkgs.reduce(function(acc, p) { acc[p.id] = p.groupId; return acc; }, {}),
+      pkgSeqs: parsedPkgs.reduce(function(acc, p) { acc[p.id] = p.groupSeq; return acc; }, {})
+    }
+  };
+}
+
+async function generateShareableTripUrl(tripObj) {
+  var compact = buildCompactTripPayload(tripObj);
+  var token = await encodePayloadToHashToken(compact);
+  var baseUrl = window.location.href.split('#')[0];
+  return baseUrl + '#trip=' + token;
+}
+
+async function shareTripObjectAsLink(tripObj) {
+  if (!tripObj) return;
+  try {
+    var shareUrl = await generateShareableTripUrl(tripObj);
+    var shareTitle = 'Trip Kurir: ' + (tripObj.title || 'Data Paket');
+    var shareText = 'Buka link trip "' + (tripObj.title || 'Trip Kurir') + '" (' + (tripObj.packages ? tripObj.packages.length : 0) + ' paket) di Chrome:\n' + shareUrl;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: shareTitle,
+          text: 'Trip Kurir: ' + (tripObj.title || 'Data Paket') + ' (' + (tripObj.packages ? tripObj.packages.length : 0) + ' paket)',
+          url: shareUrl
+        });
+        showToast('Link trip dibagikan!');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    copyTextSafe(shareUrl, 'Link HTTPS trip tersalin! Tempel & kirim ke WA kurir.');
+  } catch (e) {
+    showToast('Gagal membuat link trip');
+  }
+}
+
+function shareTripById(id) {
+  var tr = trips.find(function(t) { return t.id === id; });
+  if (!tr) return;
+  shareTripObjectAsLink(tr);
+}
+
+function shareActiveTripLink() {
+  saveTripGroupData();
+  var tr = trips.find(function(t) { return t.id === activeTripId; });
+  if (!tr) {
+    tr = {
+      id: activeTripId || ('trip_' + Date.now()),
+      title: TITLE_TEXT || 'Trip_Kurir',
+      adminWa: ADMIN_WA || '',
+      packages: PACKAGES,
+      createdAt: Date.now()
+    };
+  }
+  shareTripObjectAsLink(tr);
+}
+
+async function importTripFromUrlHashIfPresent() {
+  var hash = window.location.hash || '';
+  if (hash.indexOf('#trip=') !== 0) return null;
+  var token = hash.slice(6).trim();
+  if (!token) return null;
+
+  try {
+    var compact = await decodeHashTokenToPayload(token);
+    var expanded = expandCompactTripPayload(compact);
+    if (!expanded || !expanded.trip) return null;
+
+    var incoming = expanded.trip;
+    var existingIdx = trips.findIndex(function(t) { return t.id === incoming.id; });
+    if (existingIdx === -1) {
+      trips.unshift(incoming);
+    } else if (!trips[existingIdx].packages || trips[existingIdx].packages.length === 0) {
+      trips[existingIdx] = incoming;
+    }
+    persistTrips();
+
+    if (incoming.adminWa && incoming.adminWa.length > 4) {
+      try {
+        if (!localStorage.getItem(ADMIN_WA_KEY)) {
+          localStorage.setItem(ADMIN_WA_KEY, incoming.adminWa);
+        }
+      } catch (e) {}
+    }
+
+    var grpKey = 'kurir_groups_' + incoming.id;
+    try {
+      if (!localStorage.getItem(grpKey)) {
+        localStorage.setItem(grpKey, JSON.stringify(expanded.groupState));
+      }
+    } catch (e) {}
+
+    return incoming.id;
+  } catch (e) {
+    showToast('Link trip tidak valid atau rusak');
+    return null;
+  }
+}
+
 function renderSavedTripsList() {
   var listEl = document.getElementById('savedTripsList');
   var badgeEl = document.getElementById('tripCountBadge');
@@ -655,6 +910,7 @@ function renderSavedTripsList() {
         '</div>' +
         '<div class="trip-actions">' +
           '<button type="button" class="btn-open-trip" onclick="openTripById(\'' + tr.id + '\')">Buka</button>' +
+          '<button type="button" class="btn-share-trip" onclick="shareTripById(\'' + tr.id + '\')">🔗 Share Link</button>' +
           '<button type="button" class="btn-del-trip" onclick="deleteTripById(\'' + tr.id + '\')">Hapus</button>' +
         '</div>' +
       '</div>'
@@ -715,6 +971,18 @@ function saveAndOpenTrip() {
   persistTrips();
   renderSavedTripsList();
   openTripById(newTrip.id);
+}
+
+function saveAndShareTripLink() {
+  var newTrip = collectFormTripData();
+  if (!newTrip) return;
+  trips.unshift(newTrip);
+  persistTrips();
+  renderSavedTripsList();
+  var statusEl = document.getElementById('statusMsg');
+  statusEl.style.color = '#6d28d9';
+  statusEl.textContent = 'Link HTTPS untuk "' + newTrip.title + '" (' + newTrip.packages.length + ' paket) siap dibagikan ke kurir.';
+  shareTripObjectAsLink(newTrip);
 }
 
 function deleteTripById(id) {
@@ -1862,20 +2130,27 @@ function jumpToPackageCard(pkgId, closeModal) {
   }
 }
 
-window.addEventListener('DOMContentLoaded', function() {
+window.addEventListener('DOMContentLoaded', async function() {
   if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
     var eb = document.getElementById('envBanner');
     eb.textContent = '⚠️ Halaman ini tidak sedang dibuka lewat HTTPS. Buka lewat link GitHub Pages (https://...) agar akses kamera live aktif.';
     eb.style.display = 'block';
   }
 
+  loadSavedTrips();
+  var hashTripId = await importTripFromUrlHashIfPresent();
+
   try {
     var savedWa = localStorage.getItem(ADMIN_WA_KEY);
     if (savedWa) document.getElementById('adminWa').value = savedWa;
   } catch (e) {}
 
-  loadSavedTrips();
   renderSavedTripsList();
+
+  if (hashTripId) {
+    openTripById(hashTripId);
+    showToast('Trip otomatis dimuat dari link HTTPS!');
+  }
 });
 </script>
 </body>
